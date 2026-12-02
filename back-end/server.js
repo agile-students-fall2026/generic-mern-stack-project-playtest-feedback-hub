@@ -4,16 +4,12 @@ import { connectDatabase } from './db.js'
 
 const port = process.env.PORT || 3000
 
-if (process.env.MONGODB_URI) {
-  try {
-    await connectDatabase()
-    console.log('Connected to MongoDB')
-  } catch (err) {
-    console.error('Could not connect to MongoDB:', err.message)
-    process.exit(1)
-  }
-} else {
-  console.warn('No MONGODB_URI set, running without a database')
+try {
+  await connectDatabase()
+  console.log('Connected to MongoDB')
+} catch (err) {
+  console.error('Could not connect to MongoDB:', err.message)
+  process.exit(1)
 }
 
 app.listen(port, () => {
