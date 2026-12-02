@@ -1,4 +1,5 @@
 import express from 'express'
+import { databaseStatus } from './db.js'
 import authRouter, { identifyUser } from './routes/auth.js'
 import feedbackRouter, { uploadsDir } from './routes/feedback.js'
 import projectsRouter from './routes/projects.js'
@@ -10,7 +11,7 @@ app.use(identifyUser)
 app.use('/api/auth', authRouter)
 
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok' })
+  res.json({ status: 'ok', database: databaseStatus() })
 })
 
 app.use('/uploads', express.static(uploadsDir, {
