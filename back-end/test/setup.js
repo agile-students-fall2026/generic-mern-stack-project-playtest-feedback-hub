@@ -3,6 +3,8 @@ import { connectDatabase, disconnectDatabase } from '../db.js'
 
 let mongo
 
+process.env.JWT_SECRET = 'test-jwt-secret'
+
 export const mochaHooks = {
   async beforeAll() {
     this.timeout(120000)

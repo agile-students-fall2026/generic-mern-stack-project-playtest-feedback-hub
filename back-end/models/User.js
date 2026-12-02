@@ -17,6 +17,7 @@ const userSchema = new mongoose.Schema(
     },
     passwordHash: { type: String, required: true },
     passwordSalt: { type: String, required: true },
+    tokenVersion: { type: Number, default: 0 },
   },
   { timestamps: true },
 )

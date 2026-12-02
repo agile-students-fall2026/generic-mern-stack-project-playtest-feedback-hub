@@ -1,11 +1,11 @@
 import { Router } from 'express'
-import { randomBytes, scrypt as deriveKey, createHash } from 'node:crypto'
+import { randomBytes, randomUUID, scrypt as deriveKey, createHash } from 'node:crypto'
 import { promisify } from 'node:util'
+import jwt from 'jsonwebtoken'
 import User from '../models/User.js'
 import PasswordReset from '../models/PasswordReset.js'
 
 const scrypt = promisify(deriveKey)
-const sessions = new Map()
 const sessionLifetime = 24 * 60 * 60 * 1000
 const sessionCookie = 'pfh_session'
 const cookieOptions = {
@@ -23,14 +23,33 @@ function sessionToken(req) {
     .find(part => part.startsWith(prefix))?.slice(prefix.length)
 }
 
-export function identifyUser(req, res, next) {
+function jwtSecret() {
+  if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET is missing')
+  return process.env.JWT_SECRET
+}
+
+function signIn(res, user) {
+  const token = jwt.sign({ version: user.tokenVersion }, jwtSecret(), {
+    algorithm: 'HS256',
+    subject: user.id,
+    expiresIn: sessionLifetime / 1000,
+    jwtid: randomUUID(),
+  })
+  res.cookie(sessionCookie, token, { ...cookieOptions, maxAge: sessionLifetime })
+}
+
+export async function identifyUser(req, res, next) {
   const token = sessionToken(req)
-  const session = sessions.get(token)
-  if (session && session.expiresAt > Date.now()) {
-    req.user = session.user
-  } else if (session) {
-    sessions.delete(token)
+  if (!token) return next()
+  const secret = jwtSecret()
+  let payload
+  try {
+    payload = jwt.verify(token, secret, { algorithms: ['HS256'] })
+  } catch {
+    return next()
   }
+  const user = await User.findById(payload.sub)
+  if (user && user.tokenVersion === payload.version) req.user = user.toJSON()
   next()
 }
 
@@ -87,17 +106,8 @@ router.post('/login', async (req, res) => {
   if (!user || !(await user.checkPassword(input.password))) {
     return res.status(401).json({ error: 'Incorrect email or password.' })
   }
-
-  const now = Date.now()
-  for (const [token, session] of sessions) {
-    if (session.expiresAt <= now) sessions.delete(token)
-  }
-  sessions.delete(sessionToken(req))
-  const token = randomBytes(32).toString('hex')
-  const account = user.toJSON()
-  sessions.set(token, { user: account, expiresAt: now + sessionLifetime })
-  res.cookie(sessionCookie, token, { ...cookieOptions, maxAge: sessionLifetime })
-  res.json({ user: account })
+  signIn(res, user)
+  res.json({ user: user.toJSON() })
 })
 
 router.post('/change-password', requireUser, async (req, res) => {
@@ -114,13 +124,9 @@ router.post('/change-password', requireUser, async (req, res) => {
         })
     }
     await user.setPassword(password)
+    user.tokenVersion += 1
     await user.save()
-    const currentToken = sessionToken(req)
-    for (const [token, session] of sessions) {
-        if (session.user.id === user.id && token !== currentToken) {
-            sessions.delete(token)
-        }
-    }
+    signIn(res, user)
     res.json({ message: 'Password updated successfully.' })
 })
 
@@ -165,13 +171,9 @@ router.post('/reset-password', async (req, res) => {
         })
     }
     await user.setPassword(password)
+    user.tokenVersion += 1
     await user.save()
     await PasswordReset.deleteMany({ user: user._id })
-    for (const [sessionToken, session] of sessions) {
-        if (session.user.id === user.id) {
-            sessions.delete(sessionToken)
-        }
-    }
     return res.json({
         message: 'Password reset successfully.'
     })
