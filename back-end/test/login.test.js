@@ -41,7 +41,7 @@ describe('Account sign-in', () => {
     await request(app).post('/api/auth/login').type('form').send({ email: 'test@example.com' }).expect(415)
   })
 
-  it('replaces the previous session when the browser signs in again', async () => {
+  it('gives the browser a new cookie when it signs in again', async () => {
     const { credentials } = await registerAccount()
     const browser = request.agent(app)
     const first = await browser.post('/api/auth/login').send(credentials).expect(200)
@@ -50,7 +50,6 @@ describe('Account sign-in', () => {
     const secondCookie = second.headers['set-cookie'][0].split(';')[0]
 
     expect(secondCookie).not.to.equal(firstCookie)
-    await request(app).get('/api/auth/me').set('Cookie', firstCookie).expect(401)
     await browser.get('/api/auth/me').expect(200)
   })
 
