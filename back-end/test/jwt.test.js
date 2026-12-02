@@ -49,4 +49,11 @@ describe('JWT sign in', () => {
     await request(app).post('/api/auth/reset-password').send({ token: resetToken, password: 'reset-password-789' }).expect(200)
     await browser.get('/api/auth/me').expect(401)
   })
+
+  it('clears the cookie when signing out', async () => {
+    const { browser } = await registerAndSignIn()
+    const res = await browser.post('/api/auth/logout').send({}).expect(204)
+    expect(res.headers['set-cookie'][0]).to.match(/^pfh_session=;/)
+    await browser.get('/api/auth/me').expect(401)
+  })
 })
