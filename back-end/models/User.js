@@ -1,0 +1,42 @@
+import { randomBytes, scrypt as scryptCallback, timingSafeEqual } from 'node:crypto'
+import { promisify } from 'node:util'
+import mongoose from 'mongoose'
+
+const scrypt = promisify(scryptCallback)
+
+const userSchema = new mongoose.Schema(
+  {
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+      lowercase: true,
+      maxlength: 254,
+      match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+    },
+    passwordHash: { type: String, required: true },
+    passwordSalt: { type: String, required: true },
+  },
+  { timestamps: true },
+)
+
+userSchema.methods.setPassword = async function (password) {
+  this.passwordSalt = randomBytes(16).toString('hex')
+  const hash = await scrypt(password, this.passwordSalt, 64)
+  this.passwordHash = hash.toString('hex')
+}
+
+userSchema.methods.checkPassword = async function (password) {
+  const hash = await scrypt(password, this.passwordSalt, 64)
+  return timingSafeEqual(hash, Buffer.from(this.passwordHash, 'hex'))
+}
+
+// only send id and email to the front end, never the password hash
+userSchema.set('toJSON', {
+  transform: (doc, ret) => ({ id: ret._id.toString(), email: ret.email }),
+})
+
+const User = mongoose.model('User', userSchema)
+
+export default User
