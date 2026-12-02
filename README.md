@@ -72,6 +72,7 @@ From `front-end`, run `npm run build` to verify a production build. Run `npm run
 
 From `back-end`, run `npm test` to run the mocha and chai unit tests. Run `npm run coverage` to see code coverage with c8.
 To run a single test file, run `npx mocha test/feedback.test.js` (or any other file in `back-end/test`).
+Tests use a temporary in-memory MongoDB (mongodb-memory-server), so they don't need the `.env` file.
 
 ## Contributing
 
