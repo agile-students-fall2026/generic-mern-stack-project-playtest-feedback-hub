@@ -1,9 +1,9 @@
 import { Router } from 'express'
-import { randomBytes, randomUUID, scrypt as deriveKey, timingSafeEqual, createHash } from 'node:crypto'
+import { randomBytes, scrypt as deriveKey, createHash } from 'node:crypto'
 import { promisify } from 'node:util'
+import User from '../models/User.js'
 
 const scrypt = promisify(deriveKey)
-const users = new Map()
 const sessions = new Map()
 const sessionLifetime = 24 * 60 * 60 * 1000
 const sessionCookie = 'pfh_session'
@@ -13,7 +13,6 @@ const cookieOptions = {
   secure: process.env.NODE_ENV === 'production',
   path: '/',
 }
-const publicUser = ({ id, email }) => ({ id, email })
 const resetTokens = new Map()
 const resetTokenLifetime = 15 * 60 * 1000 
 
@@ -63,22 +62,28 @@ router.post('/register', async (req, res) => {
   if (!input || input.password.length < 8) {
     return res.status(400).json({ error: 'Enter a valid email and a password of 8–128 characters.' })
   }
-  if (users.has(input.email)) return res.status(409).json({ error: 'An account with this email already exists.' })
-  const salt = randomBytes(16).toString('hex')
-  const hash = await scrypt(input.password, salt, 64)
-  // Another registration may finish while the password is being hashed.
-  if (users.has(input.email)) return res.status(409).json({ error: 'An account with this email already exists.' })
-  const user = { id: randomUUID(), email: input.email, salt, hash }
-  users.set(user.email, user)
-  res.status(201).json({ user: publicUser(user) })
+  if (await User.exists({ email: input.email })) {
+    return res.status(409).json({ error: 'An account with this email already exists.' })
+  }
+  const user = new User({ email: input.email })
+  await user.setPassword(input.password)
+  try {
+    await user.save()
+  } catch (err) {
+    // the unique email index catches two sign ups with the same email at once
+    if (err.code === 11000) return res.status(409).json({ error: 'An account with this email already exists.' })
+    throw err
+  }
+  res.status(201).json({ user: user.toJSON() })
 })
 
 router.post('/login', async (req, res) => {
   const input = credentials(req)
   if (!input) return res.status(400).json({ error: 'Enter a valid email and password.' })
-  const user = users.get(input.email)
-  const hash = await scrypt(input.password, user?.salt ?? 'unregistered-account', 64)
-  if (!user || !timingSafeEqual(hash, user.hash)) {
+  const user = await User.findOne({ email: input.email })
+  // still hash something when there's no account so it takes the same time
+  if (!user) await scrypt(input.password, 'unregistered-account', 64)
+  if (!user || !(await user.checkPassword(input.password))) {
     return res.status(401).json({ error: 'Incorrect email or password.' })
   }
 
@@ -88,7 +93,7 @@ router.post('/login', async (req, res) => {
   }
   sessions.delete(sessionToken(req))
   const token = randomBytes(32).toString('hex')
-  const account = publicUser(user)
+  const account = user.toJSON()
   sessions.set(token, { user: account, expiresAt: now + sessionLifetime })
   res.cookie(sessionCookie, token, { ...cookieOptions, maxAge: sessionLifetime })
   res.json({ user: account })
@@ -101,16 +106,14 @@ router.post('/change-password', requireUser, async (req, res) => {
             error: 'Password must be between 8 and 128 characters.'
         })
     }
-    const user = users.get(req.user.email)
+    const user = await User.findById(req.user.id)
     if (!user) {
         return res.status(401).json({
             error: 'Please sign in to continue.'
         })
     }
-    const salt = randomBytes(16).toString('hex')
-    const hash = await scrypt(password, salt, 64)
-    user.salt = salt
-    user.hash = hash
+    await user.setPassword(password)
+    await user.save()
     const currentToken = sessionToken(req)
     for (const [token, session] of sessions) {
         if (session.user.id === user.id && token !== currentToken) {
@@ -126,7 +129,7 @@ router.post('/forgot-password', async (req, res) => {
         return res.status(400).json({ error: 'Enter a valid email address.' })
     }
     const normalizedEmail = email.trim().toLowerCase()
-    const user = users.get(normalizedEmail)
+    const user = await User.findOne({ email: normalizedEmail })
     const message = 'If an account exists with this email, password reset instructions will be sent.'
     if (!user) {
         return res.json({ message })
@@ -162,17 +165,15 @@ router.post('/reset-password', async (req, res) => {
             error: 'This password reset link is invalid or expired.'
         })
     }
-    const user = users.get(reset.email)
+    const user = await User.findOne({ email: reset.email })
     if (!user) {
         resetTokens.delete(tokenHash)
         return res.status(400).json({
             error: 'This password reset link is invalid or expired.'
         })
     }
-    const salt = randomBytes(16).toString('hex')
-    const hash = await scrypt(password, salt, 64)
-    user.salt = salt
-    user.hash = hash
+    await user.setPassword(password)
+    await user.save()
     resetTokens.delete(tokenHash)
     for (const [sessionToken, session] of sessions) {
         if (session.user.id === user.id) {
