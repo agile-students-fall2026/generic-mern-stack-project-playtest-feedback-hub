@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { randomBytes, scrypt as deriveKey, createHash } from 'node:crypto'
 import { promisify } from 'node:util'
 import User from '../models/User.js'
+import PasswordReset from '../models/PasswordReset.js'
 
 const scrypt = promisify(deriveKey)
 const sessions = new Map()
@@ -13,8 +14,8 @@ const cookieOptions = {
   secure: process.env.NODE_ENV === 'production',
   path: '/',
 }
-const resetTokens = new Map()
-const resetTokenLifetime = 15 * 60 * 1000 
+const resetTokenLifetime = 15 * 60 * 1000
+const hashToken = token => createHash('sha256').update(token).digest('hex')
 
 function sessionToken(req) {
   const prefix = `${sessionCookie}=`
@@ -134,16 +135,13 @@ router.post('/forgot-password', async (req, res) => {
     if (!user) {
         return res.json({ message })
     }
-    for (const [hash, token] of resetTokens) {
-        if (token.email === user.email) {
-            resetTokens.delete(hash)
-        }
-    }
+    // a new link replaces any old ones
+    await PasswordReset.deleteMany({ user: user._id })
     const token = randomBytes(32).toString('hex')
-    const tokenHash = createHash('sha256').update(token).digest('hex')
-    resetTokens.set(tokenHash, {
-        email: user.email,
-        expiresAt: Date.now() + resetTokenLifetime
+    await PasswordReset.create({
+        user: user._id,
+        tokenHash: hashToken(token),
+        expiresAt: new Date(Date.now() + resetTokenLifetime)
     })
     const resetUrl = `http://localhost:5173/reset-password?token=${token}`
     return res.json({message, resetUrl})
@@ -157,24 +155,18 @@ router.post('/reset-password', async (req, res) => {
             error: 'Invalid reset request or password.'
         })
     }
-    const tokenHash = createHash('sha256').update(token).digest('hex')
-    const reset = resetTokens.get(tokenHash)
-    if (!reset || reset.expiresAt <= Date.now()) {
-        resetTokens.delete(tokenHash)
-        return res.status(400).json({
-            error: 'This password reset link is invalid or expired.'
-        })
-    }
-    const user = await User.findOne({ email: reset.email })
+    // delete the token as we read it so the same link can't be used twice
+    const reset = await PasswordReset.findOneAndDelete({ tokenHash: hashToken(token) })
+    const expired = !reset || reset.expiresAt.getTime() <= Date.now()
+    const user = expired ? null : await User.findById(reset.user)
     if (!user) {
-        resetTokens.delete(tokenHash)
         return res.status(400).json({
             error: 'This password reset link is invalid or expired.'
         })
     }
     await user.setPassword(password)
     await user.save()
-    resetTokens.delete(tokenHash)
+    await PasswordReset.deleteMany({ user: user._id })
     for (const [sessionToken, session] of sessions) {
         if (session.user.id === user.id) {
             sessions.delete(sessionToken)
