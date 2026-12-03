@@ -166,4 +166,9 @@ router.post('/reset-password', body('token').isString(), passwordCheck(), valida
 
 router.get('/me', requireUser, (req, res) => res.json({ user: req.user }))
 
+router.post('/logout', (req, res) => {
+  res.clearCookie(sessionCookie, cookieOptions)
+  res.sendStatus(204)
+})
+
 export default router

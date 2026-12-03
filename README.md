@@ -62,7 +62,7 @@ npm run dev
 
 The server runs at http://localhost:3000. Check it with http://localhost:3000/api/health. Vite forwards every `/api` and `/uploads` request from the front end to this server.
 
-For the database, copy `back-end/.env.example` to `back-end/.env` and put our MongoDB Atlas connection string in `MONGODB_URI` (it's in the group chat). Don't commit `.env`.
+For the database, copy `back-end/.env.example` to `back-end/.env` and put our MongoDB Atlas connection string in `MONGODB_URI` (it's in the group chat). Also add a `JWT_SECRET` (any long random string), it's used to sign the login cookie. Don't commit `.env`.
 
 Images that playtesters attach to feedback are saved in `back-end/uploads/` and served at `/uploads/<file name>`. PNG, JPEG, GIF and WebP files up to 5 MB are accepted, with at most 5 images per feedback. The folder is ignored by git.
 
