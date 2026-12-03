@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { randomBytes, randomUUID, scrypt as deriveKey, createHash } from 'node:crypto'
 import { promisify } from 'node:util'
 import jwt from 'jsonwebtoken'
+import { body, matchedData, validationResult } from 'express-validator'
 import User from '../models/User.js'
 import PasswordReset from '../models/PasswordReset.js'
 
@@ -69,19 +70,19 @@ router.use((req, res, next) => {
   next()
 })
 
-function credentials(req) {
-  const { email, password } = req.body || {}
-  if (typeof email !== 'string' || typeof password !== 'string') return null
-  const normalized = email.trim().toLowerCase()
-  if (normalized.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized) || !password || password.length > 128) return null
-  return { email: normalized, password }
+const emailCheck = () => body('email').isString().trim().toLowerCase().isLength({ max: 254 }).matches(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)
+const passwordCheck = (min = 8) => body('password').isString().isLength({ min, max: 128 })
+
+// sends back a 400 with this message if any check failed
+function validate(message) {
+  return (req, res, next) => {
+    if (!validationResult(req).isEmpty()) return res.status(400).json({ error: message })
+    next()
+  }
 }
 
-router.post('/register', async (req, res) => {
-  const input = credentials(req)
-  if (!input || input.password.length < 8) {
-    return res.status(400).json({ error: 'Enter a valid email and a password of 8–128 characters.' })
-  }
+router.post('/register', emailCheck(), passwordCheck(), validate('Enter a valid email and a password of 8–128 characters.'), async (req, res) => {
+  const input = matchedData(req)
   if (await User.exists({ email: input.email })) {
     return res.status(409).json({ error: 'An account with this email already exists.' })
   }
@@ -97,9 +98,8 @@ router.post('/register', async (req, res) => {
   res.status(201).json({ user: user.toJSON() })
 })
 
-router.post('/login', async (req, res) => {
-  const input = credentials(req)
-  if (!input) return res.status(400).json({ error: 'Enter a valid email and password.' })
+router.post('/login', emailCheck(), passwordCheck(1), validate('Enter a valid email and password.'), async (req, res) => {
+  const input = matchedData(req)
   const user = await User.findOne({ email: input.email })
   // still hash something when there's no account so it takes the same time
   if (!user) await scrypt(input.password, 'unregistered-account', 64)
@@ -110,13 +110,8 @@ router.post('/login', async (req, res) => {
   res.json({ user: user.toJSON() })
 })
 
-router.post('/change-password', requireUser, async (req, res) => {
-    const { password } = req.body || {}
-    if (typeof password !== 'string' || password.length < 8 || password.length > 128) {
-        return res.status(400).json({
-            error: 'Password must be between 8 and 128 characters.'
-        })
-    }
+router.post('/change-password', requireUser, passwordCheck(), validate('Password must be between 8 and 128 characters.'), async (req, res) => {
+    const { password } = matchedData(req)
     const user = await User.findById(req.user.id)
     if (!user) {
         return res.status(401).json({
@@ -130,13 +125,9 @@ router.post('/change-password', requireUser, async (req, res) => {
     res.json({ message: 'Password updated successfully.' })
 })
 
-router.post('/forgot-password', async (req, res) => {
-    const { email } = req.body || {}
-    if (typeof email !== 'string') {
-        return res.status(400).json({ error: 'Enter a valid email address.' })
-    }
-    const normalizedEmail = email.trim().toLowerCase()
-    const user = await User.findOne({ email: normalizedEmail })
+router.post('/forgot-password', body('email').isString().trim().toLowerCase(), validate('Enter a valid email address.'), async (req, res) => {
+    const { email } = matchedData(req)
+    const user = await User.findOne({ email })
     const message = 'If an account exists with this email, password reset instructions will be sent.'
     if (!user) {
         return res.json({ message })
@@ -153,14 +144,8 @@ router.post('/forgot-password', async (req, res) => {
     return res.json({message, resetUrl})
 })
 
-router.post('/reset-password', async (req, res) => {
-    const { token, password } = req.body || {}
-    if (
-        typeof token !== 'string' || typeof password !== 'string' || password.length < 8 || password.length > 128) {
-        return res.status(400).json({
-            error: 'Invalid reset request or password.'
-        })
-    }
+router.post('/reset-password', body('token').isString(), passwordCheck(), validate('Invalid reset request or password.'), async (req, res) => {
+    const { token, password } = matchedData(req)
     // delete the token as we read it so the same link can't be used twice
     const reset = await PasswordReset.findOneAndDelete({ tokenHash: hashToken(token) })
     const expired = !reset || reset.expiresAt.getTime() <= Date.now()
