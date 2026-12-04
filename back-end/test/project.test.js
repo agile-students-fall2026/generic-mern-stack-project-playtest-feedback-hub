@@ -76,3 +76,44 @@ describe('POST /api/projects', () => {
     expect(res.status).to.equal(400)
   })
 })
+describe('PATCH /api/projects/:id', () => {
+  it('lets the owner change the project', async () => {
+    const project = await owner.post('/api/projects').send({
+      name: 'Old Name',
+      developer: 'Old Developer',
+    }).expect(201)
+    const updated = await owner.patch(`/api/projects/${project.body.id}`).send({
+      name: 'New Name',
+      developer: 'New Developer',
+      description: 'A new description',
+      visibility: 'private',
+    }).expect(200)
+    expect(updated.body.name).to.equal('New Name')
+    expect(updated.body.developer).to.equal('New Developer')
+    expect(updated.body.description).to.equal('A new description')
+    expect(updated.body.visibility).to.equal('private')
+    expect(updated.body).to.not.have.property('ownerId')
+  })
+
+  it('rejects another account', async () => {
+    const project = await owner.post('/api/projects').send({
+      name: 'Owned Name',
+      developer: 'Owner',
+    }).expect(201)
+    await other.patch(`/api/projects/${project.body.id}`).send({
+      name: 'Stolen Name',
+    }).expect(403)
+    const unchanged = await request(app).get(`/api/projects/${project.body.id}`).expect(200)
+    expect(unchanged.body.name).to.equal('Owned Name')
+  })
+
+  it('requires an account', async () => {
+    const project = await owner.post('/api/projects').send({
+      name: 'Locked Game',
+      developer: 'Owner',
+    }).expect(201)
+    await request(app).patch(`/api/projects/${project.body.id}`).send({
+      name: 'Changed',
+    }).expect(401)
+  })
+})
