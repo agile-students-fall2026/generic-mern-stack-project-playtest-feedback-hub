@@ -8,6 +8,8 @@ import projects from '../data/projects.js'
 import feedback from '../data/feedback.js'
 import { requireUser } from './auth.js'
 import { projectResponse } from './projects.js'
+import feedback from'..data/feedback.js'
+import Feedback from '../models/Feedback.js'
 
 const router = express.Router()
 
@@ -36,8 +38,19 @@ function findProject(id) {
   return projects.find((project) => project.id === id)
 }
 
-function feedbackResponse({ submitterId, ...item }) {
-  return item
+function feedbackResponse(item) {
+  const data = typeof item.toObject === 'function' ? item.toObject() : item
+
+  const {
+    submitterId,
+    _id,
+    __v,
+    createdAt,
+    updatedAt,
+    ...safeFeedback
+  } = data
+
+  return safeFeedback
 }
 
 function findReceivedFeedback(id, userId) {
@@ -128,27 +141,40 @@ router.post('/projects/:projectId/feedback', requireProject, receiveImages, asyn
   }
 
   const uploadedImages = await saveImages(req.files ?? [])
-  const item = {
+  const proect = findProject(projectId)
+
+  const item = await Feedback.create({
     id: randomUUID(),
     projectId,
-    submitterId: req.user?.id,
+    projectName = project.name,
+    developer = project.developer,
+    submitterId: req.user?.id ?? null,
     category: label,
     author: anonymous === true || anonymous === 'true' ? 'Anonymous' : 'Playtester',
     submitted: new Date().toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' }),
+    submittedAt: new Date(),
     status: 'Incomplete',
     text: text.trim(),
     images: [...uploadedImages, ...imageUrls],
-  }
-  feedback.push(item)
+  })
+
   res.status(201).json(feedbackResponse(item))
 })
 
-router.get('/feedback/mine', requireUser, (req, res) => {
-  const items = feedback.filter((item) => item.submitterId === req.user.id).reverse()
-  res.json(items.map((item) => {
-    const project = findProject(item.projectId)
-    return { ...feedbackResponse(item), gameName: project?.name, developer: project?.developer }
-  }))
+router.get('/feedback/mine', requireUser, async (req, res) => {
+  res.set('Cache-Control', 'no-store')
+
+  const item = await Feedback.find({
+    submitterId: req.user.id,
+  })
+    .sort({ submittedAt: -1 })
+    .lean()
+
+  res.json(items.map(item => ({
+    ...feedbackResponse(item),
+    gameName: item.projectName,
+    developer: item.developer,
+  })))
 })
 
 router.get('/feedback', requireUser, (req, res) => {
