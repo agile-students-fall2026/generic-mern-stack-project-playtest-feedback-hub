@@ -101,4 +101,39 @@ router.post('/projects', requireUser, (req, res, next) => {
     res.status(201).json(projectResponse(project))
 })
 
+router.patch('/projects/:id', requireUser, (req, res) => {
+    const project = projects.find((item) => item.id === req.params.id)
+    if (!project) return res.status(404).json({ error: 'Project not found.' })
+    if (project.ownerId !== req.user.id) {
+        return res.status(403).json({ error: 'You can only edit your own projects.' })
+    }
+
+    const { name, developer, description, visibility } = req.body ?? {}
+    if (name !== undefined) {
+        if (typeof name !== 'string' || !name.trim()) {
+            return res.status(400).json({ error: 'Game name is required' })
+        }
+        project.name = name.trim()
+    }
+    if (developer !== undefined) {
+        if (typeof developer !== 'string' || !developer.trim()) {
+            return res.status(400).json({ error: 'Developer name is required' })
+        }
+        project.developer = developer.trim()
+    }
+    if (description !== undefined) {
+        if (typeof description !== 'string') {
+            return res.status(400).json({ error: 'Description must be a string' })
+        }
+        project.description = description.trim()
+    }
+    if (visibility !== undefined) {
+        if (!['public', 'private'].includes(visibility)) {
+            return res.status(400).json({ error: 'Visibility must be either public or private' })
+        }
+        project.visibility = visibility
+    }
+
+    res.json(projectResponse(project))
+})
 export default router
