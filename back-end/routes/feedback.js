@@ -141,7 +141,7 @@ router.post('/projects/:projectId/feedback', requireProject, receiveImages, asyn
   }
 
   const uploadedImages = await saveImages(req.files ?? [])
-  const proect = findProject(projectId)
+  const project = findProject(projectId)
 
   const item = await Feedback.create({
     id: randomUUID(),
