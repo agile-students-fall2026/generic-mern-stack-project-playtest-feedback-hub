@@ -27,6 +27,31 @@ function MyProjects() {
     return () => controller.abort()
   }, [])
 
+  async function handleDeleteProject(projectId) {
+  const confirmed = window.confirm(
+    'Are you sure you want to delete this project?'
+  )
+
+  if (!confirmed) return
+
+  try {
+        const response = await fetch(`/api/projects/${projectId}`, {
+            method: 'DELETE',
+        })
+
+        if (!response.ok) {
+            const data = await response.json()
+            throw new Error(data.error || 'Could not delete project.')
+        }
+
+        setProjects((currentProjects) =>
+            currentProjects.filter((project) => project.id !== projectId)
+        )
+    } catch (error) {
+        setError(error.message)
+    }
+}
+
   return (
     <div className="projects-page">
       <Header />
@@ -57,6 +82,14 @@ function MyProjects() {
                   size={64}
                 />
               </Link>
+              <button
+                className="delete-project-button"
+                aria-label={`Delete ${project.name}`}
+                title="Delete project"
+                onClick={() => handleDeleteProject(project.id)}
+              >
+                ×
+              </button>
             </li>
           ))}
         </ul>

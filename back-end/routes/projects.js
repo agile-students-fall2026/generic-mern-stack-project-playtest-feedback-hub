@@ -174,4 +174,23 @@ router.patch('/projects/:id', requireUser, (req, res) => {
 
     res.json(projectResponse(project))
 })
+
+router.delete('/projects/:id', requireUser, async (req, res) => {
+    const project = await Project.findById(req.params.id)
+
+    if (!project) {
+        return res.status(404).json({ error: 'Project not found.' })
+    }
+
+    if (project.ownerId.toString() !== req.user.id) {
+        return res.status(403).json({
+            error: 'You can only delete your own projects.'
+        })
+    }
+
+    await project.deleteOne()
+
+    res.status(204).end()
+})
+
 export default router
