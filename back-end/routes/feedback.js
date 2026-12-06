@@ -8,7 +8,6 @@ import projects from '../data/projects.js'
 import feedback from '../data/feedback.js'
 import { requireUser } from './auth.js'
 import { projectResponse } from './projects.js'
-import feedback from'..data/feedback.js'
 import Feedback from '../models/Feedback.js'
 
 const router = express.Router()
@@ -146,8 +145,8 @@ router.post('/projects/:projectId/feedback', requireProject, receiveImages, asyn
   const item = await Feedback.create({
     id: randomUUID(),
     projectId,
-    projectName = project.name,
-    developer = project.developer,
+    projectName : project.name,
+    developer : project.developer,
     submitterId: req.user?.id ?? null,
     category: label,
     author: anonymous === true || anonymous === 'true' ? 'Anonymous' : 'Playtester',
