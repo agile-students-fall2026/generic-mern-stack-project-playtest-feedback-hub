@@ -65,14 +65,14 @@ function ResetPasswordPage() {
 
     return (
         <main className="reset-page">
-
+            {/*
             <Link
                 className="auth-back"
                 to={isForgotPassword ? '/signin' : '/account'}
             >
                 ‹ Back
             </Link>
-
+            */}
             <img
                 className="reset-logo"
                 src="/logo.png"

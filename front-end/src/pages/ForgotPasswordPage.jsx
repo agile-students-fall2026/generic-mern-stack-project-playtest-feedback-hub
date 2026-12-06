@@ -35,10 +35,11 @@ function ForgotPasswordPage() {
 
     return (
         <main className="forgot-page">
-
+            {/*
             <Link className="auth-back" to="/signin">
                 ‹ Back
             </Link>
+            */}
 
             <img
                 className="forgot-logo"

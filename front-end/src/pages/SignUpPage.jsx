@@ -46,11 +46,11 @@ function SignUpPage() {
 
     return (
         <main className="signup-page">
-
+            {/*
             <Link className="auth-back" onClick={() => navigate(-1)}>
                 ‹ Back
             </Link>
-
+            */}
             <img
                 className="signup-logo"
                 src="/logo.png"
