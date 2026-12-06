@@ -1,9 +1,18 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { authRequest } from '../api/auth.js'
 import './Header.css'
 
 function Header() {
     const [menuOpen, setMenuOpen] = useState(false)
+    const navigate = useNavigate()
+
+    async function signOut(event) {
+        event.preventDefault()
+        setMenuOpen(false)
+        await authRequest('logout', {}).catch(() => {})
+        navigate('/')
+    }
 
     return (
         <header className="hub-header">
@@ -20,7 +29,7 @@ function Header() {
             <span className="hub-header-title"></span>
             {menuOpen && (
                 <nav className="hub-menu" id="hub-menu" aria-label="Menu">
-                    <Link to="/" onClick={() => setMenuOpen(false)}>Sign Out</Link>
+                    <Link to="/" onClick={signOut}>Sign Out</Link>
                     {/*
                     <Link to="/scan" onClick={() => setMenuOpen(false)}>Scan a QR Code</Link>
                     */}

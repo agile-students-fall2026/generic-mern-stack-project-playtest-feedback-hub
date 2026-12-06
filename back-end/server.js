@@ -4,6 +4,11 @@ import { connectDatabase } from './db.js'
 
 const port = process.env.PORT || 3000
 
+if (!process.env.JWT_SECRET) {
+  console.error('JWT_SECRET is missing, add it to back-end/.env (see .env.example)')
+  process.exit(1)
+}
+
 try {
   await connectDatabase()
   console.log('Connected to MongoDB')
