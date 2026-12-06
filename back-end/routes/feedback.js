@@ -6,6 +6,7 @@ import express from 'express'
 import multer from 'multer'
 import projects from '../data/projects.js'
 import feedback from '../data/feedback.js'
+import Project from '../models/Project.js'
 import { requireUser } from './auth.js'
 import { projectResponse } from './projects.js'
 import Feedback from '../models/Feedback.js'
@@ -33,8 +34,8 @@ const upload = multer({
   },
 })
 
-function findProject(id) {
-  return projects.find((project) => project.id === id)
+async function findProject(id) {
+  return Project.findById(id)
 }
 
 function feedbackResponse(item) {
@@ -57,9 +58,17 @@ function findReceivedFeedback(id, userId) {
   if (item && findProject(item.projectId)?.ownerId === userId) return item
 }
 
-function requireProject(req, res, next) {
-  if (!findProject(req.params.projectId)) return res.status(404).json({ error: 'Project not found.' })
-  next()
+async function requireProject(req, res, next) {
+  try {
+    const project = await findProject(req.params.projectId)
+    if (!project) {
+      return res.status(404).json({ error: 'Project not found.' })
+    }
+    req.project = project
+    next()
+  } catch (error) {
+    next(error)
+  }
 }
 
 function receiveImages(req, res, next) {
@@ -106,18 +115,25 @@ function isWebUrl(value) {
   }
 }
 
-router.get('/projects/:projectId', (req, res) => {
-  const project = findProject(req.params.projectId)
-  if (!project) return res.status(404).json({ error: 'Project not found.' })
-  res.json(projectResponse(project))
+router.get('/projects/:projectId', async (req, res) => {
+  try {
+    const project = await findProject(req.params.projectId)
+    if (!project) {
+      return res.status(404).json({ error: 'Project not found.' })
+    }
+    res.json(projectResponse(project))
+  } catch (error) {
+    res.status(400).json({ error: 'Invalid project ID.' })
+  }
 })
 
-router.get('/projects/:projectId/feedback', requireUser, (req, res) => {
+router.get('/projects/:projectId/feedback', requireUser, async (req, res) => {
   const { projectId } = req.params
-  if (findProject(projectId)?.ownerId !== req.user.id) {
+  const project = await findProject(projectId)
+  if (!project || project.ownerId.toString() !== req.user.id) {
     return res.status(404).json({ error: 'Project not found.' })
   }
-  res.json(feedback.filter((item) => item.projectId === projectId).map(feedbackResponse))
+  res.json([])
 })
 
 // A playtester sends feedback to a project.
@@ -140,7 +156,7 @@ router.post('/projects/:projectId/feedback', requireProject, receiveImages, asyn
   }
 
   const uploadedImages = await saveImages(req.files ?? [])
-  const project = findProject(projectId)
+  const project = req.project
 
   const item = await Feedback.create({
     id: randomUUID(),
