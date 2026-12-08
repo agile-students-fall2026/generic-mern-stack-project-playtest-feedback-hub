@@ -5,8 +5,7 @@ import BottomNav from '../components/BottomNav.jsx'
 import './FeedbackList.css'
 
 const statusFilters = [
-  { label: 'Complete', status: 'Complete' },
-  { label: 'Incomplete', status: 'Incomplete' },
+  { label: 'Not started', status: 'Incomplete' },
   { label: 'Work In Progress', status: 'WIP' },
   { label: 'Resolved', status: 'Resolved' },
   { label: 'Assigned', status: 'Assigned' },
