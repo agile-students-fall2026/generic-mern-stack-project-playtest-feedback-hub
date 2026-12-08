@@ -62,6 +62,7 @@ describe('POST /api/projects', () => {
     expect(res.body.name).to.equal('Test Game')
     expect(res.body.developer).to.equal('Leo Chen')
     expect(res.body.visibility).to.equal('public')
+    expect(res.body.qrPath).to.equal(`/feedback?game=${res.body.id}`)
   })
   it('rejects a missing game name', async () => {
     const res = await owner.post('/api/projects').send({
