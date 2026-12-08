@@ -3,6 +3,10 @@ import path from 'node:path'
 import { expect } from 'chai'
 import request from 'supertest'
 import app from '../app.js'
+import mongoose from 'mongoose'
+import Project from '../models/Project.js'
+
+let uploadProjectId
 import { uploadsDir } from '../routes/feedback.js'
 
 const png = Buffer.from(
@@ -14,7 +18,7 @@ function listUploads() {
   return readdir(uploadsDir).catch(() => [])
 }
 
-function sendFeedback(projectId = '1') {
+function sendFeedback(projectId = uploadProjectId) {
   return request(app)
     .post(`/api/projects/${projectId}/feedback`)
     .field('category', 'art')
@@ -26,6 +30,8 @@ describe('Feedback image uploads', () => {
 
   before(async () => {
     existing = await listUploads()
+    const project = await Project.create({ ownerId: new mongoose.Types.ObjectId(), name: 'Upload Game', developer: 'Developer', submitted: '01/01/2026' })
+    uploadProjectId = project.id
   })
 
   after(async () => {
@@ -99,7 +105,7 @@ describe('Feedback image uploads', () => {
   it('does not save images when the feedback is invalid', async () => {
     const before = await listUploads()
     const res = await request(app)
-      .post('/api/projects/1/feedback')
+      .post(`/api/projects/${uploadProjectId}/feedback`)
       .field('category', 'art')
       .field('feedback', '   ')
       .attach('images', png, { filename: 'a.png', contentType: 'image/png' })

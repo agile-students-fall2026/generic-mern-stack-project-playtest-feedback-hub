@@ -3,6 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import express from 'express'
+import mongoose from 'mongoose'
 import multer from 'multer'
 import projects from '../data/projects.js'
 import feedback from '../data/feedback.js'
@@ -35,6 +36,7 @@ const upload = multer({
 })
 
 async function findProject(id) {
+  if (!mongoose.isObjectIdOrHexString(id)) return null
   return Project.findById(id)
 }
 
@@ -133,7 +135,10 @@ router.get('/projects/:projectId/feedback', requireUser, async (req, res) => {
   if (!project || project.ownerId.toString() !== req.user.id) {
     return res.status(404).json({ error: 'Project not found.' })
   }
-  res.json([])
+  const items = await Feedback.find({ projectId: project.id })
+    .sort({ submittedAt: -1, _id: -1 })
+    .lean()
+  res.json(items.map(feedbackResponse))
 })
 
 // A playtester sends feedback to a project.
@@ -160,7 +165,7 @@ router.post('/projects/:projectId/feedback', requireProject, receiveImages, asyn
 
   const item = await Feedback.create({
     id: randomUUID(),
-    projectId,
+    projectId: project.id,
     projectName : project.name,
     developer : project.developer,
     submitterId: req.user?.id ?? null,
