@@ -5,7 +5,6 @@ import { fileURLToPath } from 'node:url'
 import express from 'express'
 import mongoose from 'mongoose'
 import multer from 'multer'
-import projects from '../data/projects.js'
 import feedback from '../data/feedback.js'
 import Project from '../models/Project.js'
 import { requireUser } from './auth.js'
@@ -184,7 +183,7 @@ router.post('/projects/:projectId/feedback', requireProject, receiveImages, asyn
 router.get('/feedback/mine', requireUser, async (req, res) => {
   res.set('Cache-Control', 'no-store')
 
-  const item = await Feedback.find({
+  const items = await Feedback.find({
     submitterId: req.user.id,
   })
     .sort({ submittedAt: -1 })
@@ -197,15 +196,15 @@ router.get('/feedback/mine', requireUser, async (req, res) => {
   })))
 })
 
-router.get('/feedback', requireUser, (req, res) => {
-  const ownedProjects = new Map(
-    projects.filter((project) => project.ownerId === req.user.id).map((project) => [project.id, project])
-  )
-  const items = feedback.filter((item) => ownedProjects.has(item.projectId)).reverse()
-    .sort((a, b) => new Date(b.submitted) - new Date(a.submitted))
-  res.json(items.map((item) => ({
+router.get('/feedback', requireUser, async (req, res) => {
+  const ownedProjects = await Project.find({ ownerId: req.user.id }).select('_id name').lean()
+  const projectNames = new Map(ownedProjects.map(project => [project._id.toString(), project.name]))
+  const items = await Feedback.find({ projectId: { $in: [...projectNames.keys()] } })
+    .sort({ submittedAt: -1, _id: -1 })
+    .lean()
+  res.json(items.map(item => ({
     ...feedbackResponse(item),
-    gameName: ownedProjects.get(item.projectId).name,
+    gameName: projectNames.get(item.projectId),
   })))
 })
 
