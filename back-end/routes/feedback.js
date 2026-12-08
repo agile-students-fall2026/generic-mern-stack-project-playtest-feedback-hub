@@ -53,9 +53,11 @@ function feedbackResponse(item) {
   return safeFeedback
 }
 
-function findReceivedFeedback(id, userId) {
-  const item = feedback.find((entry) => entry.id === id)
-  if (item && findProject(item.projectId)?.ownerId === userId) return item
+async function findReceivedFeedback(id, userId) {
+  const item = await Feedback.findOne({ id })
+  if (!item || !/^[a-f0-9]{24}$/i.test(item.projectId)) return null
+  const ownedProject = await Project.exists({ _id: item.projectId, ownerId: userId })
+  return ownedProject ? item : null
 }
 
 async function requireProject(req, res, next) {
@@ -204,18 +206,19 @@ router.get('/feedback', requireUser, (req, res) => {
   })))
 })
 
-router.get('/feedback/:feedbackId', requireUser, (req, res) => {
-  const item = findReceivedFeedback(req.params.feedbackId, req.user.id)
+router.get('/feedback/:feedbackId', requireUser, async (req, res) => {
+  const item = await findReceivedFeedback(req.params.feedbackId, req.user.id)
   if (!item) return res.status(404).json({ error: 'Feedback not found.' })
   res.json(feedbackResponse(item))
 })
 
-router.patch('/feedback/:feedbackId', requireUser, (req, res) => {
-  const item = findReceivedFeedback(req.params.feedbackId, req.user.id)
+router.patch('/feedback/:feedbackId', requireUser, async (req, res) => {
+  const item = await findReceivedFeedback(req.params.feedbackId, req.user.id)
   if (!item) return res.status(404).json({ error: 'Feedback not found.' })
   const { status } = req.body ?? {}
   if (!statuses.includes(status)) return res.status(400).json({ error: `Choose a valid status: ${statuses.join(', ')}.` })
   item.status = status
+  await item.save()
   res.json(feedbackResponse(item))
 })
 
