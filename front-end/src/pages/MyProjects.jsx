@@ -8,6 +8,7 @@ function MyProjects() {
   const [projects, setProjects] = useState(null)
   const [error, setError] = useState('')
   const [signedOut, setSignedOut] = useState(false)
+  const [search, setSearch] = useState('')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -28,41 +29,52 @@ function MyProjects() {
   }, [])
 
   async function handleDeleteProject(projectId) {
-  const confirmed = window.confirm(
-    'Are you sure you want to delete this project?'
-  )
+    const confirmed = window.confirm(
+      'Are you sure you want to delete this project?'
+    )
+    if (!confirmed) return
 
-  if (!confirmed) return
+    try {
+      const response = await fetch(`/api/projects/${projectId}`, {
+        method: 'DELETE',
+      })
 
-  try {
-        const response = await fetch(`/api/projects/${projectId}`, {
-            method: 'DELETE',
-        })
+      if (!response.ok) {
+        const data = await response.json()
+        throw new Error(data.error || 'Could not delete project.')
+      }
 
-        if (!response.ok) {
-            const data = await response.json()
-            throw new Error(data.error || 'Could not delete project.')
-        }
-
-        setProjects((currentProjects) =>
-            currentProjects.filter((project) => project.id !== projectId)
-        )
+      setProjects((currentProjects) =>
+        currentProjects.filter((project) => project.id !== projectId)
+      )
     } catch (error) {
-        setError(error.message)
+      setError(error.message)
     }
-}
-
+  }
+  const term = search.trim().toLowerCase()
+  const shown = projects?.filter((project) => {
+    if (!term) return true
+    return project.name.toLowerCase().includes(term)
+      || project.developer.toLowerCase().includes(term)
+  })
   return (
     <div className="projects-page">
       <Header />
       <main className="projects-main">
 
         <h1>My Projects</h1>
+        <input
+          type="search"
+          className="project-search"
+          placeholder="Search your games or developers"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
         {!projects && !error && <p>Loading projects…</p>}
         {error && <p role="alert">{error} {signedOut && <Link to="/signin">Sign in</Link>}</p>}
-        {projects?.length === 0 && <p></p>}
+        {shown?.length === 0 && <p>No projects found.</p>}
         <ul className="project-list">
-          {projects?.map((project) => (
+          {shown?.map((project) => (
             <li className="project-card" key={project.id}>
               <span className="project-icon" aria-hidden="true">
                 {project.image ? (
