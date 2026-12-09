@@ -7,3 +7,64 @@
     margin-top: 20px;
     font-weight: normal;
 }
+
+.history-controls {
+    margin: 24px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.history-search {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 16px;
+    border: 1px solid #d5d5d5;
+    border-radius: 8px;
+    font: inherit;
+    background: white;
+}
+
+.history-search:focus,
+.history-filters select:focus {
+    outline: 2px solid #555555;
+    outline-offset: 2px;
+}
+
+.history-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.history-filters label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+}
+
+.history-filters select {
+    min-width: 150px;
+    padding: 10px 12px;
+    border: 1px solid #d5d5d5;
+    border-radius: 8px;
+    background: white;
+    font: inherit;
+}
+
+.history-result-count {
+    margin: 0;
+    color: #666666;
+    font-size: 14px;
+}
+
+@media (max-width: 600px) {
+    .history-filters {
+        flex-direction: column;
+    }
+
+    .history-filters select {
+        width: 100%;
+    }
+}
