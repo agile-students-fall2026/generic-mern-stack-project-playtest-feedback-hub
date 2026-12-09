@@ -79,6 +79,8 @@ const feedbackSchema = new mongoose.Schema(
     }
 )
 
+feedbackSchema.index({ projectId: 1, submittedAt: -1, _id: -1 })
+
 const Feedback = mongoose.models.Feedback || mongoose.model('Feedback', feedbackSchema) 
 
 export default Feedback
