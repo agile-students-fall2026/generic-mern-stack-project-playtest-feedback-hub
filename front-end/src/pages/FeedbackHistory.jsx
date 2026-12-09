@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Header from '../components/Header.jsx'
 import { getFeedbackHistory } from '../services/feedbackApi.js'
@@ -30,7 +30,7 @@ function FeedbackHistory() {
         return history.filter(item => {
             const matchesSearch = 
                 !query ||
-                item.gamename?.toLowerCase().includes(query) ||
+                item.gameName?.toLowerCase().includes(query) ||
                 item.developer?.toLowerCase().includes(query) ||
                 item.text?.toLowerCase().includes(query)
 
