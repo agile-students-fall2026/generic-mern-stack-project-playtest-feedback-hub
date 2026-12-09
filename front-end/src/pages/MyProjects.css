@@ -122,10 +122,10 @@
 }
 
 .project-icon img {
-  display: block;
-  width: 64px;
-  height: 64px;
-  object-fit: cover;
+    display: block;
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
 }
 
 .project-icon-placeholder {
@@ -146,17 +146,83 @@
 }
 
 .delete-project-button:hover {
-  color: darkred;
+    color: darkred;
+}
+
+.project-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 16px;
 }
 
 .project-search {
     box-sizing: border-box;
-    width: 100%;
-    margin: 0 0 16px;
+    flex: 1;
+    min-width: 0;
+    width: auto;
     padding: 10px 12px;
     border: 2px solid #000;
     background: #fff;
     color: #000;
     font-family: Arial, sans-serif;
     font-size: 14px;
+}
+
+.project-sort-wrap {
+    position: relative;
+    flex: 0 0 44px;
+}
+
+.project-sort {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: none;
+    background: #c9c9c9;
+    color: #000;
+    cursor: pointer;
+}
+
+.project-sort svg {
+    width: 28px;
+    height: 28px;
+}
+
+.project-sort-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 10;
+    width: 180px;
+    margin: 0;
+    padding: 0;
+    background: #000;
+    border: 1px solid #333;
+    border-radius: 8px;
+    list-style: none;
+    overflow: hidden;
+}
+
+.project-sort-menu li+li {
+    border-top: 1px solid #444;
+}
+
+.project-sort-menu button {
+    display: block;
+    width: 100%;
+    padding: 14px 16px;
+    border: none;
+    background: transparent;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.project-sort-menu button[aria-pressed="true"] {
+    font-weight: bold;
 }
