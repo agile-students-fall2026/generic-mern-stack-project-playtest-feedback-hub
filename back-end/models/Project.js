@@ -29,6 +29,10 @@ const projectSchema = new mongoose.Schema(
             type: String,
             default: '',
         },
+        qrPath: {
+            type: String,
+            default: '',
+        },
         visibility: {
             type: String,
             enum: ['public', 'private'],

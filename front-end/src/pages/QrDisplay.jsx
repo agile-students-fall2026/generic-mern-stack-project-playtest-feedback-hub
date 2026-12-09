@@ -29,7 +29,7 @@ function QrDisplay() {
             <h1>Your QR Code:</h1>
             <div className="qr-frame" aria-label={`QR code for ${project.name}`}>
               <QRCodeSVG
-              value={`${window.location.origin}/feedback?game=${projectId}`}
+              value={`${window.location.origin}${project.qrPath || `/feedback?game=${projectId}`}`}
               size={240}
               />
               </div>

@@ -133,7 +133,7 @@ router.post('/projects', requireUser, (req, res, next) => {
         image,
         visibility,
     })
-
+    project.qrPath = `/feedback?game=${project._id.toString()}`
     await project.save()
 
     res.status(201).json(projectResponse(project))

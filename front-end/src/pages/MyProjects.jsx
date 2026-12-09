@@ -78,7 +78,7 @@ function MyProjects() {
               </Link>
               <Link className="project-qr" to={`/projects/${project.id}/qr`}>
                 <QRCodeSVG
-                  value={`${window.location.origin}/feedback?game=${project.id}`}
+                  value={`${window.location.origin}${project.qrPath || `/feedback?game=${project.id}`}`}
                   size={64}
                 />
               </Link>
