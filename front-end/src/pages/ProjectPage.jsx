@@ -10,6 +10,10 @@ const summaryLabels = [
   { status: 'Assigned', label: 'Assigned' },
 ]
 
+function statusLabel(status) {
+  return summaryLabels.find((item) => item.status === status)?.label ?? status
+}
+
 function ProjectPage() {
   const { projectId } = useParams()
   const location = useLocation()
@@ -21,6 +25,8 @@ function ProjectPage() {
   const navigate = useNavigate()
   const backTo = location.state?.from ?? '/explore'
   const summary = project?.isOwner ? project.feedbackSummary : null
+  const [myFeedback, setMyFeedback] = useState(undefined)
+  const showMine = project && !project.isOwner
 
   useEffect(() => {
     const controller = new AbortController()
@@ -38,6 +44,24 @@ function ProjectPage() {
       })
     return () => controller.abort()
   }, [projectId])
+
+  // playtesters see the feedback they already sent here, null means they're signed out
+  useEffect(() => {
+    if (!showMine) return
+    const controller = new AbortController()
+    setMyFeedback(undefined)
+    fetch(`/api/projects/${encodeURIComponent(project.id)}/feedback/mine`, { signal: controller.signal })
+      .then((response) => {
+        if (response.status === 401) return null
+        if (!response.ok) throw new Error('Could not load your feedback.')
+        return response.json()
+      })
+      .then(setMyFeedback)
+      .catch(() => {
+        if (!controller.signal.aborted) setMyFeedback([])
+      })
+    return () => controller.abort()
+  }, [showMine, project?.id])
 
   async function deleteProject() {
     setDeleting(true)
@@ -120,6 +144,37 @@ function ProjectPage() {
                       ))}
                     </ul>
                   </>
+                )}
+              </section>
+            )}
+
+            {showMine && (
+              <section className="project-page-mine" aria-label="Your feedback">
+                <h2>Your feedback</h2>
+                {myFeedback === undefined && <p className="project-page-empty">Loading…</p>}
+                {myFeedback === null && (
+                  <p className="project-page-empty">
+                    <Link to="/signin">Sign in</Link> to see the feedback you've sent for this game.
+                  </p>
+                )}
+                {myFeedback?.length === 0 && (
+                  <p className="project-page-empty">You haven't sent any feedback for this game yet.</p>
+                )}
+                {myFeedback?.length > 0 && (
+                  <ul className="project-page-mine-list">
+                    {myFeedback.map((item) => (
+                      <li key={item.id}>
+                        <div className="project-page-mine-top">
+                          <span>{item.category}</span>
+                          <span className="project-page-mine-status">{statusLabel(item.status)}</span>
+                        </div>
+                        <p>{item.text}</p>
+                        <span className="project-page-mine-date">
+                          sent {item.submitted}{item.author === 'Anonymous' && ' (anonymous)'}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </section>
             )}
