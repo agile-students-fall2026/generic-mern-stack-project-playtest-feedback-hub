@@ -156,7 +156,7 @@ function MyProjects() {
                   <div className="project-icon-placeholder"></div>
                 )}
               </span>
-              <Link className="project-feedback-link" to={`/projects/${project.id}/feedback`}>
+              <Link className="project-feedback-link" to={`/projects/${project.id}`} state={{ from: '/projects' }}>
                 <h2>{project.name}</h2>
                 <p>by {project.developer}</p>
                 <p>submitted {project.submitted}</p>

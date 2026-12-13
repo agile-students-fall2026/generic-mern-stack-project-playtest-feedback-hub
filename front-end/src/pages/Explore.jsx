@@ -96,10 +96,17 @@ function Explore() {
                                         )}
                                     </div>
                                     <div className="explore-project-info">
-                                        <h2>{project.name}</h2>
+                                        <h2>
+                                            <Link className="explore-project-name" to={`/projects/${encodeURIComponent(project.id)}`} state={{ from: '/explore' }}>
+                                                {project.name}
+                                            </Link>
+                                        </h2>
                                         <p className="explore-developer">by {project.developer}</p>
                                         <p className="explore-submitted">submitted {project.submitted}</p>
-                                        <Link className="explore-view-project" to={`/feedback?game=${encodeURIComponent(project.id)}`}>Leave Feedback</Link>
+                                        <div className="explore-links">
+                                            <Link className="explore-view-project" to={`/projects/${encodeURIComponent(project.id)}`} state={{ from: '/explore' }}>View Project</Link>
+                                            <Link className="explore-view-project" to={`/feedback?game=${encodeURIComponent(project.id)}`}>Leave Feedback</Link>
+                                        </div>
                                     </div>
                                 </li>
                             ))}
