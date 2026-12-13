@@ -132,3 +132,89 @@
     color: #777;
     font-style: italic;
 }
+
+.project-page-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.project-page-owner-note {
+    margin: 0;
+    font-size: 13px;
+    color: #555;
+}
+
+.project-page-button,
+.project-page-delete,
+.project-page-cancel {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    border: 2px solid #000;
+    background: #000;
+    color: #fff;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    box-sizing: border-box;
+    cursor: pointer;
+}
+
+.project-page-button:hover {
+    background: #333;
+}
+
+.project-page-button-light,
+.project-page-cancel {
+    background: #fff;
+    color: #000;
+}
+
+.project-page-button-light:hover,
+.project-page-cancel:hover {
+    background: #f2f2f2;
+}
+
+.project-page-delete {
+    border-color: #b00020;
+    background: #fff;
+    color: #b00020;
+}
+
+.project-page-delete:hover {
+    background: #fdecee;
+}
+
+.project-page-confirm {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border: 2px solid #b00020;
+}
+
+.project-page-confirm p {
+    margin: 0 0 4px;
+    font-size: 15px;
+}
+
+.project-page-confirm .project-page-delete {
+    background: #b00020;
+    color: #fff;
+}
+
+.project-page-delete:disabled,
+.project-page-cancel:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.project-page-error {
+    margin: 0;
+    color: #b00020;
+    font-size: 14px;
+}
