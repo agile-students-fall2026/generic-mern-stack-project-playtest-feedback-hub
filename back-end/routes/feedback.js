@@ -159,6 +159,14 @@ router.get('/projects/:projectId/feedback', requireUser, async (req, res) => {
   res.json(items.map(feedbackResponse))
 })
 
+// a signed in playtester's own feedback for one project, so the project page can show what they already sent
+router.get('/projects/:projectId/feedback/mine', requireUser, requireProject, async (req, res) => {
+  const items = await Feedback.find({ projectId: req.project.id, submitterId: req.user.id })
+    .sort({ submittedAt: -1, _id: -1 })
+    .lean()
+  res.json(items.map(feedbackResponse))
+})
+
 // A playtester sends feedback to a project.
 router.post('/projects/:projectId/feedback', requireProject, receiveImages, async (req, res) => {
   const { projectId } = req.params
