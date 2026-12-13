@@ -3,6 +3,13 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import Header from '../components/Header.jsx'
 import './ProjectPage.css'
 
+const summaryLabels = [
+  { status: 'Incomplete', label: 'Not started' },
+  { status: 'WIP', label: 'Work In Progress' },
+  { status: 'Resolved', label: 'Resolved' },
+  { status: 'Assigned', label: 'Assigned' },
+]
+
 function ProjectPage() {
   const { projectId } = useParams()
   const location = useLocation()
@@ -13,6 +20,7 @@ function ProjectPage() {
   const [deleteError, setDeleteError] = useState('')
   const navigate = useNavigate()
   const backTo = location.state?.from ?? '/explore'
+  const summary = project?.isOwner ? project.feedbackSummary : null
 
   useEffect(() => {
     const controller = new AbortController()
@@ -91,6 +99,30 @@ function ProjectPage() {
                 <p className="project-page-empty">No description yet.</p>
               )}
             </section>
+
+            {summary && (
+              <section className="project-page-summary" aria-label="Feedback summary">
+                <h2>Feedback so far</h2>
+                {summary.total === 0 ? (
+                  <p className="project-page-empty">No feedback yet. Share your QR code to get some!</p>
+                ) : (
+                  <>
+                    <p className="project-page-summary-total">
+                      {summary.total} {summary.total === 1 ? 'response' : 'responses'}
+                      {summary.lastSubmitted && `, last one on ${summary.lastSubmitted}`}
+                    </p>
+                    <ul className="project-page-summary-list">
+                      {summaryLabels.map(({ status, label }) => (
+                        <li key={status}>
+                          <span className="project-page-summary-count">{summary[status] ?? 0}</span>
+                          <span className="project-page-summary-label">{label}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </section>
+            )}
 
             {project.isOwner ? (
               <section className="project-page-actions" aria-label="Owner actions">

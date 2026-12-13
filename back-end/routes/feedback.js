@@ -118,6 +118,23 @@ function isWebUrl(value) {
   }
 }
 
+// how many feedback items a project has for each status, only sent to the owner
+async function feedbackSummary(projectId) {
+  const summary = { total: 0, lastSubmitted: null }
+  for (const status of statuses) summary[status] = 0
+  const groups = await Feedback.aggregate([
+    { $match: { projectId } },
+    { $group: { _id: '$status', count: { $sum: 1 } } },
+  ])
+  for (const group of groups) {
+    if (statuses.includes(group._id)) summary[group._id] = group.count
+    summary.total += group.count
+  }
+  const latest = await Feedback.findOne({ projectId }).sort({ submittedAt: -1 }).select('submitted').lean()
+  if (latest) summary.lastSubmitted = latest.submitted
+  return summary
+}
+
 // anyone can open a project page, isOwner tells the page whether to show the owner buttons
 router.get('/projects/:projectId', async (req, res) => {
   const project = await findProject(req.params.projectId)
@@ -125,7 +142,9 @@ router.get('/projects/:projectId', async (req, res) => {
     return res.status(404).json({ error: 'Project not found.' })
   }
   const isOwner = Boolean(req.user) && project.ownerId.toString() === req.user.id
-  res.json({ ...projectResponse(project), isOwner })
+  const body = { ...projectResponse(project), isOwner }
+  if (isOwner) body.feedbackSummary = await feedbackSummary(project.id)
+  res.json(body)
 })
 
 router.get('/projects/:projectId/feedback', requireUser, async (req, res) => {
