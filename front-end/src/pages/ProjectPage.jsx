@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import Header from '../components/Header.jsx'
 import './ProjectPage.css'
 
@@ -8,6 +8,10 @@ function ProjectPage() {
   const location = useLocation()
   const [project, setProject] = useState(undefined)
   const [error, setError] = useState('')
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
+  const navigate = useNavigate()
   const backTo = location.state?.from ?? '/explore'
 
   useEffect(() => {
@@ -26,6 +30,23 @@ function ProjectPage() {
       })
     return () => controller.abort()
   }, [projectId])
+
+  async function deleteProject() {
+    setDeleting(true)
+    setDeleteError('')
+    try {
+      const response = await fetch(`/api/projects/${encodeURIComponent(projectId)}`, { method: 'DELETE' })
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}))
+        throw new Error(data.error || 'Could not delete this project.')
+      }
+      navigate('/projects', { replace: true })
+    } catch (err) {
+      setDeleteError(err.message)
+      setDeleting(false)
+      setConfirmingDelete(false)
+    }
+  }
 
   return (
     <div className="project-page">
@@ -70,6 +91,36 @@ function ProjectPage() {
                 <p className="project-page-empty">No description yet.</p>
               )}
             </section>
+
+            {project.isOwner ? (
+              <section className="project-page-actions" aria-label="Owner actions">
+                <p className="project-page-owner-note">You own this project. Only you can see these buttons.</p>
+                <Link className="project-page-button" to={`/projects/${project.id}/feedback`}>View Feedback</Link>
+                <Link className="project-page-button project-page-button-light" to={`/projects/${project.id}/qr`}>Show QR Code</Link>
+                {confirmingDelete ? (
+                  <div className="project-page-confirm" role="group" aria-label="Confirm delete">
+                    <p>Delete {project.name}? This can't be undone.</p>
+                    <button type="button" className="project-page-delete" onClick={deleteProject} disabled={deleting}>
+                      {deleting ? 'Deleting…' : 'Yes, delete it'}
+                    </button>
+                    <button type="button" className="project-page-cancel" onClick={() => setConfirmingDelete(false)} disabled={deleting}>
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <button type="button" className="project-page-delete" onClick={() => setConfirmingDelete(true)}>
+                    Delete Project
+                  </button>
+                )}
+                {deleteError && <p className="project-page-error" role="alert">{deleteError}</p>}
+              </section>
+            ) : (
+              <section className="project-page-actions">
+                <Link className="project-page-button" to={`/feedback?game=${encodeURIComponent(project.id)}`}>
+                  Leave Feedback
+                </Link>
+              </section>
+            )}
           </article>
         )}
       </main>
