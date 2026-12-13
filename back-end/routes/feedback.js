@@ -118,16 +118,14 @@ function isWebUrl(value) {
   }
 }
 
+// anyone can open a project page, isOwner tells the page whether to show the owner buttons
 router.get('/projects/:projectId', async (req, res) => {
-  try {
-    const project = await findProject(req.params.projectId)
-    if (!project) {
-      return res.status(404).json({ error: 'Project not found.' })
-    }
-    res.json(projectResponse(project))
-  } catch (error) {
-    res.status(400).json({ error: 'Invalid project ID.' })
+  const project = await findProject(req.params.projectId)
+  if (!project) {
+    return res.status(404).json({ error: 'Project not found.' })
   }
+  const isOwner = Boolean(req.user) && project.ownerId.toString() === req.user.id
+  res.json({ ...projectResponse(project), isOwner })
 })
 
 router.get('/projects/:projectId/feedback', requireUser, async (req, res) => {
