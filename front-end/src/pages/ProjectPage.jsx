@@ -1,213 +1,116 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { QRCodeSVG } from 'qrcode.react'
 import Header from '../components/Header.jsx'
 import './ProjectPage.css'
 
-const summaryLabels = [
-  { status: 'Incomplete', label: 'Not started' },
-  { status: 'WIP', label: 'Work In Progress' },
-  { status: 'Resolved', label: 'Resolved' },
-  { status: 'Assigned', label: 'Assigned' },
+const statItems = [
+  { key: 'Incomplete', label: 'Not started' },
+  { key: 'WIP', label: 'In progress' },
+  { key: 'Resolved', label: 'Resolved' },
+  { key: 'Assigned', label: 'Assigned' },
 ]
-
-function statusLabel(status) {
-  return summaryLabels.find((item) => item.status === status)?.label ?? status
-}
 
 function ProjectPage() {
   const { projectId } = useParams()
-  const location = useLocation()
+  const navigate = useNavigate()
   const [project, setProject] = useState(undefined)
   const [error, setError] = useState('')
-  const [confirmingDelete, setConfirmingDelete] = useState(false)
-  const [deleting, setDeleting] = useState(false)
+  const [askingDelete, setAskingDelete] = useState(false)
   const [deleteError, setDeleteError] = useState('')
-  const navigate = useNavigate()
-  const backTo = location.state?.from ?? '/explore'
-  const summary = project?.isOwner ? project.feedbackSummary : null
-  const [myFeedback, setMyFeedback] = useState(undefined)
-  const showMine = project && !project.isOwner
 
   useEffect(() => {
     const controller = new AbortController()
-    setProject(undefined)
-    setError('')
     fetch(`/api/projects/${encodeURIComponent(projectId)}`, { signal: controller.signal })
-      .then((response) => {
+      .then(async (response) => {
         if (response.status === 404) return null
-        if (!response.ok) throw new Error('Could not load this project. Please try again.')
+        if (!response.ok) throw new Error('Could not load this project.')
         return response.json()
       })
       .then(setProject)
       .catch((err) => {
-        if (!controller.signal.aborted) setError(err.message)
+        if (err.name !== 'AbortError') setError(err.message)
       })
     return () => controller.abort()
   }, [projectId])
 
-  // playtesters see the feedback they already sent here, null means they're signed out
-  useEffect(() => {
-    if (!showMine) return
-    const controller = new AbortController()
-    setMyFeedback(undefined)
-    fetch(`/api/projects/${encodeURIComponent(project.id)}/feedback/mine`, { signal: controller.signal })
-      .then((response) => {
-        if (response.status === 401) return null
-        if (!response.ok) throw new Error('Could not load your feedback.')
-        return response.json()
-      })
-      .then(setMyFeedback)
-      .catch(() => {
-        if (!controller.signal.aborted) setMyFeedback([])
-      })
-    return () => controller.abort()
-  }, [showMine, project?.id])
-
-  async function deleteProject() {
-    setDeleting(true)
+  async function confirmDelete() {
     setDeleteError('')
-    try {
-      const response = await fetch(`/api/projects/${encodeURIComponent(projectId)}`, { method: 'DELETE' })
-      if (!response.ok) {
-        const data = await response.json().catch(() => ({}))
-        throw new Error(data.error || 'Could not delete this project.')
-      }
-      navigate('/projects', { replace: true })
-    } catch (err) {
-      setDeleteError(err.message)
-      setDeleting(false)
-      setConfirmingDelete(false)
+    const response = await fetch(`/api/projects/${encodeURIComponent(projectId)}`, {
+      method: 'DELETE',
+    })
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}))
+      setDeleteError(data.error || 'Could not delete this project.')
+      setAskingDelete(false)
+      return
     }
+    navigate('/projects', { replace: true })
   }
 
-  return (
-    <div className="project-page">
-      <Header />
-      <main className="project-page-main">
-        <Link className="project-page-back" to={backTo}>‹ Back</Link>
+  const summary = project?.isOwner ? project.feedbackSummary : null
 
-        {project === undefined && !error && <p className="project-page-message">Loading project…</p>}
-        {error && <p className="project-page-message" role="alert">{error}</p>}
+  return (
+    <div className="detail-page">
+      <Header />
+      <main className="detail-main">
+        {error && <p className="detail-message" role="alert">{error}</p>}
+        {project === undefined && !error && <p className="detail-message">Loading…</p>}
         {project === null && (
-          <div className="project-page-missing">
-            <h1>Project not found</h1>
-            <p>It may have been deleted, or the link is wrong.</p>
-            <Link to="/explore">Explore other projects</Link>
+          <div className="detail-card">
+            <div className="detail-body">
+              <h1>Project not found</h1>
+              <Link className="detail-primary" to="/projects">Back to My Projects</Link>
+            </div>
           </div>
         )}
-
         {project && (
-          <article className="project-page-details">
-            <div className="project-page-image">
-              {project.image ? (
-                <img src={project.image} alt={`${project.name} cover`} />
-              ) : (
-                <div className="project-page-image-placeholder" aria-hidden="true">👾</div>
-              )}
+          <article className="detail-card">
+            <div className="detail-cover">
+              {project.image ? <img src={project.image} alt="" /> : <span aria-hidden="true">👾</span>}
             </div>
-
-            <div className="project-page-title">
+            <div className="detail-body">
               <h1>{project.name}</h1>
-              <span className="project-page-badge">
-                {project.visibility === 'private' ? 'Link only' : 'Public'}
-              </span>
-            </div>
-            <p className="project-page-developer">by {project.developer}</p>
-            <p className="project-page-date">submitted {project.submitted}</p>
-
-            <section className="project-page-about">
-              <h2>About this game</h2>
-              {project.description ? (
-                <p>{project.description}</p>
-              ) : (
-                <p className="project-page-empty">No description yet.</p>
+              <p className="detail-meta">by {project.developer} · submitted {project.submitted}</p>
+                            <div className="detail-qr" aria-label={`QR code for ${project.name}`}>
+                <QRCodeSVG
+                  value={`${window.location.origin}${project.qrPath || `/feedback?game=${project.id}`}`}
+                  size={148}
+                />
+              </div>
+              <p className="detail-description">{project.description || 'No description yet.'}</p>
+              {summary && summary.total === 0 && <p className="detail-meta">No feedback yet.</p>}
+              {summary && summary.total > 0 && (
+                <ul className="detail-stats">
+                  {statItems.map((item) => (
+                    <li key={item.key}>
+                      <strong>{summary[item.key] ?? 0}</strong>
+                      <span>{item.label}</span>
+                    </li>
+                  ))}
+                </ul>
               )}
-            </section>
-
-            {summary && (
-              <section className="project-page-summary" aria-label="Feedback summary">
-                <h2>Feedback so far</h2>
-                {summary.total === 0 ? (
-                  <p className="project-page-empty">No feedback yet. Share your QR code to get some!</p>
+              <div className="detail-actions">
+                {project.isOwner ? (
+                  <Link className="detail-primary" to={`/projects/${project.id}/feedback`}>View Feedback</Link>
                 ) : (
-                  <>
-                    <p className="project-page-summary-total">
-                      {summary.total} {summary.total === 1 ? 'response' : 'responses'}
-                      {summary.lastSubmitted && `, last one on ${summary.lastSubmitted}`}
-                    </p>
-                    <ul className="project-page-summary-list">
-                      {summaryLabels.map(({ status, label }) => (
-                        <li key={status}>
-                          <span className="project-page-summary-count">{summary[status] ?? 0}</span>
-                          <span className="project-page-summary-label">{label}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </>
+                  <Link className="detail-primary" to={`/feedback?game=${encodeURIComponent(project.id)}`}>Leave Feedback</Link>
                 )}
-              </section>
-            )}
-
-            {showMine && (
-              <section className="project-page-mine" aria-label="Your feedback">
-                <h2>Your feedback</h2>
-                {myFeedback === undefined && <p className="project-page-empty">Loading…</p>}
-                {myFeedback === null && (
-                  <p className="project-page-empty">
-                    <Link to="/signin">Sign in</Link> to see the feedback you've sent for this game.
-                  </p>
-                )}
-                {myFeedback?.length === 0 && (
-                  <p className="project-page-empty">You haven't sent any feedback for this game yet.</p>
-                )}
-                {myFeedback?.length > 0 && (
-                  <ul className="project-page-mine-list">
-                    {myFeedback.map((item) => (
-                      <li key={item.id}>
-                        <div className="project-page-mine-top">
-                          <span>{item.category}</span>
-                          <span className="project-page-mine-status">{statusLabel(item.status)}</span>
-                        </div>
-                        <p>{item.text}</p>
-                        <span className="project-page-mine-date">
-                          sent {item.submitted}{item.author === 'Anonymous' && ' (anonymous)'}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            )}
-
-            {project.isOwner ? (
-              <section className="project-page-actions" aria-label="Owner actions">
-                <p className="project-page-owner-note">You own this project. Only you can see these buttons.</p>
-                <Link className="project-page-button" to={`/projects/${project.id}/feedback`}>View Feedback</Link>
-                <Link className="project-page-button project-page-button-light" to={`/projects/${project.id}/qr`}>Show QR Code</Link>
-                {confirmingDelete ? (
-                  <div className="project-page-confirm" role="group" aria-label="Confirm delete">
-                    <p>Delete {project.name}? This can't be undone.</p>
-                    <button type="button" className="project-page-delete" onClick={deleteProject} disabled={deleting}>
-                      {deleting ? 'Deleting…' : 'Yes, delete it'}
-                    </button>
-                    <button type="button" className="project-page-cancel" onClick={() => setConfirmingDelete(false)} disabled={deleting}>
-                      Cancel
-                    </button>
-                  </div>
-                ) : (
-                  <button type="button" className="project-page-delete" onClick={() => setConfirmingDelete(true)}>
-                    Delete Project
-                  </button>
-                )}
-                {deleteError && <p className="project-page-error" role="alert">{deleteError}</p>}
-              </section>
-            ) : (
-              <section className="project-page-actions">
-                <Link className="project-page-button" to={`/feedback?game=${encodeURIComponent(project.id)}`}>
-                  Leave Feedback
-                </Link>
-              </section>
-            )}
+                <a className="detail-external" href="https://example.com" target="_blank" rel="noreferrer">
+                  Open link
+                </a>
+              </div>
+              {project.isOwner && (askingDelete ? (
+                <div className="detail-confirm">
+                  <p>Delete {project.name}? This can't be undone.</p>
+                  <button type="button" className="detail-danger" onClick={confirmDelete}>Yes, delete it</button>
+                  <button type="button" className="detail-cancel" onClick={() => setAskingDelete(false)}>Cancel</button>
+                </div>
+              ) : (
+                <button type="button" className="detail-delete" onClick={() => setAskingDelete(true)}>Delete Project</button>
+              ))}
+              {deleteError && <p className="detail-message" role="alert">{deleteError}</p>}
+            </div>
           </article>
         )}
       </main>
