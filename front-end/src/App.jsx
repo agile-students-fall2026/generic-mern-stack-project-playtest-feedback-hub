@@ -19,6 +19,7 @@ import FeedbackList from './pages/FeedbackList.jsx'
 import DeveloperFeedbackHistory from './pages/DeveloperFeedbackHistory.jsx'
 import ViewFeedback from './pages/ViewFeedback.jsx'
 import Explore from './pages/Explore.jsx'
+import ProjectPage from './pages/ProjectPage.jsx'
 
 function App() {
     return (
@@ -40,6 +41,7 @@ function App() {
             <Route path="/developer/feedback/:feedbackId" element={<ViewFeedback />} />
             <Route path="/projects" element={<MyProjects />} />
             <Route path="/projects/new" element={<AddProject />} />
+            <Route path="/projects/:projectId" element={<ProjectPage />} />
             <Route path="/projects/:projectId/qr" element={<QrDisplay />} />
             <Route path="/projects/:projectId/feedback" element={<FeedbackList />} />
             <Route path="/explore" element={<Explore />} />
