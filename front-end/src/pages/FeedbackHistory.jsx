@@ -13,6 +13,8 @@ function FeedbackHistory() {
     const [search, setSearch] = useState('')
     const [category, setCategory] = useState('All')
     const [sortOrder, setSortOrder] = useState('newest')
+    const [sortOpen, setSortOpen] = useState(false)
+    const [openGroup, setOpenGroup] = useState('')
 
     useEffect(() => {
         const controller = new AbortController()
@@ -28,22 +30,22 @@ function FeedbackHistory() {
         const query = search.trim().toLowerCase()
 
         return history.filter(item => {
-            const matchesSearch = 
+            const matchesSearch =
                 !query ||
                 item.gameName?.toLowerCase().includes(query) ||
                 item.developer?.toLowerCase().includes(query) ||
                 item.text?.toLowerCase().includes(query)
 
             const matchesCategory = category === 'All' || item.category === category
-        
-            return matchesSearch && matchesCategory       
-        })
-        .sort((a, b) => {
-            const dateA = new Date(a.submittedAt || a.submitted).getTime()
-            const dateB = new Date(b.submittedAt || b.submitted).getTime()
 
-            return sortOrder === 'newest' ? dateB - dateA : dateA - dateB
+            return matchesSearch && matchesCategory
         })
+            .sort((a, b) => {
+                const dateA = new Date(a.submittedAt || a.submitted).getTime()
+                const dateB = new Date(b.submittedAt || b.submitted).getTime()
+
+                return sortOrder === 'newest' ? dateB - dateA : dateA - dateB
+            })
     }, [history, search, category, sortOrder])
 
     return (
@@ -51,7 +53,7 @@ function FeedbackHistory() {
             <Header />
             <main className="feedback-list-main">
                 <Link className="feedback-list-back" onClick={() => navigate(-1)}>‹ Back</Link>
-                
+
                 <h1 className="feedback-list-heading h1">Feedback Log</h1>
 
                 {error?.status === 401 ? (
@@ -63,41 +65,63 @@ function FeedbackHistory() {
                 ) : (
                     <>
                         <section className="history-controls">
-                            <input
-                                type="search"
-                                className="history-search"
-                                placeholder="Search projects or feedback..."
-                                value={search}
-                                onChange={event => setSearch(event.target.value)}
-                                aria-label="Search feedback history"
-                            />
-
-                            <div className="history-filters">
-                                <label>
-                                    Category
-                                    <select
-                                        value={category}
-                                        onChange={event => setCategory(event.target.value)}
+                            <div className="history-tools">
+                                <input
+                                    type="search"
+                                    className="history-search"
+                                    placeholder="Search"
+                                    value={search}
+                                    onChange={event => setSearch(event.target.value)}
+                                    aria-label="Search feedback history"
+                                />
+                                <div className="history-sort-wrap">
+                                    <button
+                                        type="button"
+                                        className="history-sort"
+                                        aria-label="Sort and filter"
+                                        aria-expanded={sortOpen}
+                                        onClick={() => setSortOpen(!sortOpen)}
                                     >
-                                        <option value="All">All categories</option>
-                                        <option value="Bugs">Bugs</option>
-                                        <option value="Gameplay">Gameplay</option>
-                                        <option value="Art">Art</option>
-                                        <option value="Audio">Audio</option>
-                                        <option value="Other">Other</option>
-                                    </select>
-                                </label>
-
-                                <label>
-                                    Sort by
-                                    <select
-                                        value={sortOrder}
-                                        onChange={event => setSortOrder(event.target.value)}
-                                    >
-                                        <option value="newest">Newest first</option>
-                                        <option value="oldest">Oldest first</option>
-                                    </select>
-                                </label>
+                                        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+                                            <path d="M5 10h22M9 16h14M13 22h6" />
+                                        </svg>
+                                    </button>
+                                    {sortOpen && (
+                                        <div className="history-sort-menu">
+                                            <button
+                                                type="button"
+                                                className="history-sort-group"
+                                                aria-expanded={openGroup === 'date'}
+                                                onClick={() => setOpenGroup(openGroup === 'date' ? '' : 'date')}
+                                            >
+                                                Date
+                                            </button>
+                                            {openGroup === 'date' && (
+                                                <div className="history-sort-sub">
+                                                    <button type="button" aria-pressed={sortOrder === 'newest'} onClick={() => setSortOrder('newest')}>Newest first</button>
+                                                    <button type="button" aria-pressed={sortOrder === 'oldest'} onClick={() => setSortOrder('oldest')}>Oldest first</button>
+                                                </div>
+                                            )}
+                                            <button
+                                                type="button"
+                                                className="history-sort-group"
+                                                aria-expanded={openGroup === 'type'}
+                                                onClick={() => setOpenGroup(openGroup === 'type' ? '' : 'type')}
+                                            >
+                                                Type
+                                            </button>
+                                            {openGroup === 'type' && (
+                                                <div className="history-sort-sub">
+                                                    {['All', 'Bugs', 'Gameplay', 'Art', 'Audio', 'Other'].map((name) => (
+                                                        <button key={name} type="button" aria-pressed={category === name} onClick={() => setCategory(name)}>
+                                                            {name === 'All' ? 'All categories' : name}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
                             </div>
 
                             <p className="history-result-count" aria-live="polite">
