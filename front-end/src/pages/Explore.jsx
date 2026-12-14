@@ -51,7 +51,7 @@ function Explore() {
                     <input
                         type="search"
                         className="explore-search"
-                        placeholder="Search for a game or developer"
+                        placeholder="Search for a project"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                     />
