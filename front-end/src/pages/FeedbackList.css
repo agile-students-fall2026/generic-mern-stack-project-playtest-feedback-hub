@@ -64,6 +64,13 @@ body {
     overflow-wrap: anywhere;
 }
 
+.feedback-filter-buttons {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+}
+
 .feedback-filter {
     display: grid;
     flex: 0 0 44px;
@@ -92,22 +99,6 @@ body {
     height: 28px;
     stroke: white;
 }
-
-.feedback-filter:hover,
-.feedback-filter[aria-expanded="true"] {
-    background: #c9c9c9;
-}
-
-.feedback-filter:focus-visible {
-    outline: 2px solid #000;
-    outline-offset: 3px;
-}
-
-.feedback-filter svg {
-    width: 28px;
-    height: 28px;
-}
-
 .feedback-filter-wrap {
     position: relative;
     flex: 0 0 44px;

@@ -48,9 +48,13 @@
     height: 44px;
     padding: 0;
     border: none;
-    background: #c9c9c9;
-    color: #000;
+    background: #000000;
+    color: #ffffff;
     cursor: pointer;
+}
+
+.history-sort:hover {
+    background: #333;
 }
 
 .history-sort svg {

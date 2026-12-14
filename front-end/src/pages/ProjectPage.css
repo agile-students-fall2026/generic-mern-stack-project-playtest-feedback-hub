@@ -127,8 +127,12 @@
 }
 
 .detail-primary {
-    background-color: #000;
+    background-color: #000000;
     color: #fff;
+}
+
+.detail-primary:hover {
+    background: #333;
 }
 
 .detail-external {
