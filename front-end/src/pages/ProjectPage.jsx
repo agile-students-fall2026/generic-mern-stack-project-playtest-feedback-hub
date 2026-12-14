@@ -83,7 +83,7 @@ function ProjectPage() {
               {summary && summary.total > 0 && (
                 <ul className="detail-stats">
                   {statItems.map((item) => (
-                    <li key={item.key} className={item.key === 'Incomplete' ? 'detail-stat-open' : undefined}>
+                    <li key={item.key} className={item.key === 'Incomplete' ? 'detail-stat-open' : item.key === 'Resolved' ? 'detail-stat-done' : undefined}>
                       <strong>{summary[item.key] ?? 0}</strong>
                       <span>{item.label}</span>
                     </li>

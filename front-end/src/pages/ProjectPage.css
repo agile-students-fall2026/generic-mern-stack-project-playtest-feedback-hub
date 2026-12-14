@@ -188,3 +188,7 @@
 .detail-stat-open span {
     color: #c00;
 }
+.detail-stat-done strong,
+.detail-stat-done span {
+    color: #0a7a32;
+}
