@@ -11,6 +11,7 @@ function AccountPage() {
     const [error, setError] = useState('')
     const [message, setMessage] = useState('')
     const navigate = useNavigate()
+    const [profileImage, setProfileImage] = useState(null)
 
     useEffect(() => {
         let active = true
@@ -64,15 +65,25 @@ function AccountPage() {
                 {account && (
                     <div className="account-profile">
 
-                        <div className="account-avatar">
-                            <svg
-                                viewBox="0 0 100 100"
-                                role="img"
-                                aria-label="Default profile picture"
-                            >
-                                <circle cx="50" cy="50" r="45" fill="#ccc" />
-                            </svg>
-                        </div>
+                        <label className="account-avatar" title="Change profile picture">
+                            {profileImage ? (
+                                <img src={profileImage} alt="Profile preview" />
+                            ) : (
+                                <svg
+                                    viewBox="0 0 100 100"
+                                    role="img"
+                                    aria-label="Default profile picture"
+                                >
+                                    <circle cx="50" cy="50" r="45" fill="#ccc" />
+                                </svg>
+                            )}
+
+                            <input
+                                type="file"
+                                accept="image/*"
+                                onChange={handleProfileImageChange}
+                            />
+                        </label>
 
                         <div className="account-details">
 
@@ -104,6 +115,20 @@ function AccountPage() {
             </main>
         </div>
     )
+
+    function handleProfileImageChange(event) {
+        const file = event.target.files[0]
+
+        if (!file) return
+
+        if (!file.type.startsWith('image/')) {
+            setError('Please select an image file.')
+            return
+        }
+
+        setProfileImage(URL.createObjectURL(file))
+        setError('')
+    }
 }
 
 export default AccountPage
