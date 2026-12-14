@@ -72,7 +72,7 @@ function ProjectPage() {
             <div className="detail-body">
               <h1>{project.name}</h1>
               <p className="detail-meta">by {project.developer} · submitted {project.submitted}</p>
-                            <div className="detail-qr" aria-label={`QR code for ${project.name}`}>
+              <div className="detail-qr" aria-label={`QR code for ${project.name}`}>
                 <QRCodeSVG
                   value={`${window.location.origin}${project.qrPath || `/feedback?game=${project.id}`}`}
                   size={148}
@@ -83,7 +83,7 @@ function ProjectPage() {
               {summary && summary.total > 0 && (
                 <ul className="detail-stats">
                   {statItems.map((item) => (
-                    <li key={item.key}>
+                    <li key={item.key} className={item.key === 'Incomplete' ? 'detail-stat-open' : undefined}>
                       <strong>{summary[item.key] ?? 0}</strong>
                       <span>{item.label}</span>
                     </li>
