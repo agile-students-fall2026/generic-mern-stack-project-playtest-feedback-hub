@@ -5,6 +5,10 @@ import jwt from 'jsonwebtoken'
 import { body, matchedData, validationResult } from 'express-validator'
 import User from '../models/User.js'
 import PasswordReset from '../models/PasswordReset.js'
+import { mkdir, writeFile } from 'node:fs/promises'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import multer from 'multer'
 
 const scrypt = promisify(deriveKey)
 const sessionLifetime = 24 * 60 * 60 * 1000
@@ -17,6 +21,25 @@ const cookieOptions = {
 }
 const resetTokenLifetime = 15 * 60 * 1000
 const hashToken = token => createHash('sha256').update(token).digest('hex')
+const uploadsDir = fileURLToPath(new URL('../uploads', import.meta.url))
+const maxImageSize = 5 * 1024 * 1024
+const imageTypes = {
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/gif': 'gif',
+  'image/webp': 'webp',
+}
+const profileImageUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: maxImageSize },
+  fileFilter(req, file, cb) {
+    if (Object.hasOwn(imageTypes, file.mimetype)) {
+      return cb(null, true)
+    }
+
+    cb(new Error('Images must be PNG, JPEG, GIF or WebP files.'))
+  },
+})
 
 function sessionToken(req) {
   const prefix = `${sessionCookie}=`
@@ -162,6 +185,61 @@ router.post('/reset-password', body('token').isString(), passwordCheck(), valida
     return res.json({
         message: 'Password reset successfully.'
     })
+})
+
+router.put('/profile-image', requireUser, (req, res, next) => {
+  profileImageUpload.single('image')(req, res, (err) => {
+    if (err instanceof multer.MulterError) {
+      if (err.code === 'LIMIT_FILE_SIZE') {
+        return res.status(400).json({
+          error: 'Profile pictures must be 5 MB or smaller.',
+        })
+      }
+
+      return res.status(400).json({
+        error: 'Could not upload the image.',
+      })
+    }
+
+    if (err) {
+      return res.status(400).json({
+        error: err.message,
+      })
+    }
+
+    next()
+  })
+}, async (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({
+      error: 'Please select an image.',
+    })
+  }
+
+  const user = await User.findById(req.user.id)
+
+  if (!user) {
+    return res.status(401).json({
+      error: 'Please sign in to continue.',
+    })
+  }
+
+  await mkdir(uploadsDir, { recursive: true })
+
+  const extension = imageTypes[req.file.mimetype]
+  const filename = `${randomUUID()}.${extension}`
+
+  await writeFile(
+    path.join(uploadsDir, filename),
+    req.file.buffer
+  )
+
+  user.profileImage = `/uploads/${filename}`
+  await user.save()
+
+  res.json({
+    user: user.toJSON(),
+  })
 })
 
 router.get('/me', requireUser, (req, res) => res.json({ user: req.user }))

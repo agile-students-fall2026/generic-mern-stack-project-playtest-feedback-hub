@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import Header from '../components/Header.jsx'
 import BottomNav from '../components/BottomNav.jsx'
 import { Link, useNavigate } from 'react-router-dom'
-import { authRequest } from '../api/auth.js'
+import { authRequest, uploadProfileImage } from '../api/auth.js'
 import '../ptFeedBackPage.css'
 import './AccountPage.css'
 
@@ -18,7 +18,10 @@ function AccountPage() {
 
         authRequest('me')
             .then(({ user }) => {
-                if (active) setAccount(user)
+                if (active) {
+                    setAccount(user)
+                    setProfileImage(user.profileImage || null)
+                }
             })
             .catch(error => {
                 if (!active) return
@@ -116,7 +119,7 @@ function AccountPage() {
         </div>
     )
 
-    function handleProfileImageChange(event) {
+    async function handleProfileImageChange(event) {
         const file = event.target.files[0]
 
         if (!file) return
@@ -126,8 +129,21 @@ function AccountPage() {
             return
         }
 
-        setProfileImage(URL.createObjectURL(file))
+        const preview = URL.createObjectURL(file)
+        setProfileImage(preview)
+
         setError('')
+        setMessage('Uploading profile picture...')
+
+        try {
+            const { user } = await uploadProfileImage(file)
+            setAccount(user)
+            setProfileImage(user.profileImage)
+            setMessage('Profile picture updated successfully.')
+        } catch (error) {
+            setError(error.message)
+            setMessage('')
+        }
     }
 }
 

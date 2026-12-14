@@ -18,6 +18,7 @@ const userSchema = new mongoose.Schema(
     passwordHash: { type: String, required: true },
     passwordSalt: { type: String, required: true },
     tokenVersion: { type: Number, default: 0 },
+    profileImage: { type: String, default: '', },
   },
   { timestamps: true },
 )
@@ -34,8 +35,13 @@ userSchema.methods.checkPassword = async function (password) {
 }
 
 // only send id and email to the front end, never the password hash
+// added profile picture
 userSchema.set('toJSON', {
-  transform: (doc, ret) => ({ id: ret._id.toString(), email: ret.email }),
+  transform: (doc, ret) => ({
+    id: ret._id.toString(),
+    email: ret.email,
+    profileImage: ret.profileImage,
+  }),
 })
 
 const User = mongoose.model('User', userSchema)
