@@ -20,3 +20,32 @@ export async function authRequest(path, body) {
   }
   return data
 }
+
+export async function uploadProfileImage(file) {
+  const formData = new FormData()
+  formData.append('image', file)
+
+  let response
+
+  try {
+    response = await fetch('/api/auth/profile-image', {
+      method: 'PUT',
+      credentials: 'same-origin',
+      body: formData,
+    })
+  } catch {
+    throw new Error('Unable to reach the server. Please try again.')
+  }
+
+  const data = await response.json().catch(() => null)
+
+  if (!response.ok || !data) {
+    const error = new Error(
+      data?.error || 'Something went wrong. Please try again.'
+    )
+    error.status = response.status
+    throw error
+  }
+
+  return data
+}

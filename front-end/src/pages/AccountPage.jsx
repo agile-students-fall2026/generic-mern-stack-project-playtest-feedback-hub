@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import Header from '../components/Header.jsx'
 import BottomNav from '../components/BottomNav.jsx'
 import { Link, useNavigate } from 'react-router-dom'
-import { authRequest } from '../api/auth.js'
+import { authRequest, uploadProfileImage } from '../api/auth.js'
 import '../ptFeedBackPage.css'
 import './AccountPage.css'
 
@@ -11,13 +11,17 @@ function AccountPage() {
     const [error, setError] = useState('')
     const [message, setMessage] = useState('')
     const navigate = useNavigate()
+    const [profileImage, setProfileImage] = useState(null)
 
     useEffect(() => {
         let active = true
 
         authRequest('me')
             .then(({ user }) => {
-                if (active) setAccount(user)
+                if (active) {
+                    setAccount(user)
+                    setProfileImage(user.profileImage || null)
+                }
             })
             .catch(error => {
                 if (!active) return
@@ -64,15 +68,25 @@ function AccountPage() {
                 {account && (
                     <div className="account-profile">
 
-                        <div className="account-avatar">
-                            <svg
-                                viewBox="0 0 100 100"
-                                role="img"
-                                aria-label="Default profile picture"
-                            >
-                                <circle cx="50" cy="50" r="45" fill="#ccc" />
-                            </svg>
-                        </div>
+                        <label className="account-avatar" title="Change profile picture">
+                            {profileImage ? (
+                                <img src={profileImage} alt="Profile preview" />
+                            ) : (
+                                <svg
+                                    viewBox="0 0 100 100"
+                                    role="img"
+                                    aria-label="Default profile picture"
+                                >
+                                    <circle cx="50" cy="50" r="45" fill="#ccc" />
+                                </svg>
+                            )}
+
+                            <input
+                                type="file"
+                                accept="image/*"
+                                onChange={handleProfileImageChange}
+                            />
+                        </label>
 
                         <div className="account-details">
 
@@ -104,6 +118,33 @@ function AccountPage() {
             </main>
         </div>
     )
+
+    async function handleProfileImageChange(event) {
+        const file = event.target.files[0]
+
+        if (!file) return
+
+        if (!file.type.startsWith('image/')) {
+            setError('Please select an image file.')
+            return
+        }
+
+        const preview = URL.createObjectURL(file)
+        setProfileImage(preview)
+
+        setError('')
+        setMessage('Uploading profile picture...')
+
+        try {
+            const { user } = await uploadProfileImage(file)
+            setAccount(user)
+            setProfileImage(user.profileImage)
+            setMessage('Profile picture updated successfully.')
+        } catch (error) {
+            setError(error.message)
+            setMessage('')
+        }
+    }
 }
 
 export default AccountPage

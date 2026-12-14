@@ -34,18 +34,34 @@
 }
 
 .account-avatar {
-    /* to bring the pfp back, put display: flex; */
-    display: none;
-    justify-content: center;
-    align-items: center;
+    display: block;
     width: 120px;
     height: 120px;
+    flex-shrink: 0;
+    overflow: hidden;
     margin-bottom: 36px;
+    border-radius: 50%;
+    background-color: #ccc;
+    cursor: pointer;
 }
 
-.account-avatar svg {
+.account-avatar svg,
+.account-avatar img {
+    display: block;
     width: 100%;
     height: 100%;
+}
+
+.account-avatar img {
+    object-fit: cover;
+}
+
+.account-avatar input {
+    display: none;
+}
+
+.account-avatar:hover {
+    opacity: 0.8;
 }
 
 .account-details {
