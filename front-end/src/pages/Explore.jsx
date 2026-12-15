@@ -104,8 +104,31 @@ function Explore() {
                                         <p className="explore-developer">by {project.developer}</p>
                                         <p className="explore-submitted">submitted {project.submitted}</p>
                                         <div className="explore-links">
-                                            <Link className="explore-view-project" to={`/projects/${encodeURIComponent(project.id)}`} state={{ from: '/explore' }}>View Project</Link>
-                                            <Link className="explore-view-project" to={`/feedback?game=${encodeURIComponent(project.id)}`}>Leave Feedback</Link>
+                                            <Link 
+                                                className="explore-view-project" 
+                                                to={`/projects/${encodeURIComponent(project.id)}`}
+                                                state={{ from: '/explore' }}
+                                            >
+                                                View Project
+                                            </Link>
+
+                                            <Link
+                                                className="explore-view-project"
+                                                to={`/feedback?game=${encodeURIComponent(project.id)}`}
+                                            >
+                                                Leave Feedback
+                                            </Link>
+
+                                            {project.gameUrl && (
+                                                <a
+                                                    className="explore-view-project"
+                                                    href={project.gameUrl}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                >
+                                                    Play Game
+                                                </a>
+                                            )}
                                         </div>
                                     </div>
                                 </li>

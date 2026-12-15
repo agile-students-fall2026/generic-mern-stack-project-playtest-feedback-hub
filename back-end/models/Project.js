@@ -21,6 +21,11 @@ const projectSchema = new mongoose.Schema(
             type: String,
             default: '',
         },
+        gameUrl : {
+            type: String,
+            default: '',
+            trim: true,
+        },
         submitted: {
             type: String,
             required: true,
