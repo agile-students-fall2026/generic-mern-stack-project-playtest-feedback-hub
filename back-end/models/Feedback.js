@@ -57,7 +57,7 @@ const feedbackSchema = new mongoose.Schema(
 
         status: {
             type: String,
-            enum: ['Complete', 'Incomplete', 'WIP', 'Assigned', 'Resolved', 'Archived'],
+            enum: ['Complete', 'Incomplete', 'WIP', 'Resolved', 'Archived'],
             default: 'Incomplete',
         },
 

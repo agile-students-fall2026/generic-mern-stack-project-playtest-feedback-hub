@@ -79,9 +79,10 @@
 
 .detail-stats {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
-    margin: 16px 0 0;
+    width: 100%;
+    margin: 24px 0;
     padding: 0;
     list-style: none;
 }
@@ -89,18 +90,20 @@
 .detail-stats li {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    padding: 10px 12px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 16px 4px;
     border: 2px solid #000;
+    text-align: center;
 }
 
-.detail-stats strong {
-    font-size: 22px;
-    line-height: 1;
+.detail-stats li strong {
+    font-size: 24px;
 }
 
-.detail-stats span {
-    color: #333;
+.detail-stats li span {
     font-size: 12px;
 }
 
@@ -136,9 +139,12 @@
 }
 
 .detail-external {
-    border: 2px solid #000;
-    background-color: #fff;
-    color: #000;
+    background-color: #000000;
+    color: #fff;
+}
+
+.detail-external:hover {
+    background: #333;
 }
 
 .detail-delete {
@@ -186,9 +192,9 @@
 }
 .detail-stat-open strong,
 .detail-stat-open span {
-    color: #c00;
+    color: rgb(0, 0, 0);
 }
 .detail-stat-done strong,
 .detail-stat-done span {
-    color: #0a7a32;
+    color: #000000;
 }

@@ -7,8 +7,7 @@ import './ProjectPage.css'
 const statItems = [
   { key: 'Incomplete', label: 'Not started' },
   { key: 'WIP', label: 'In progress' },
-  { key: 'Resolved', label: 'Resolved' },
-  { key: 'Assigned', label: 'Assigned' },
+  { key: 'Resolved', label: 'Resolved' }
 ]
 
 function ProjectPage() {
@@ -79,16 +78,15 @@ function ProjectPage() {
                 />
               </div>
               <p className="detail-description">{project.description || 'No description yet.'}</p>
-              {summary && summary.total === 0 && <p className="detail-meta">No feedback yet.</p>}
-              {summary && summary.total > 0 && (
-                <ul className="detail-stats">
-                  {statItems.map((item) => (
-                    <li key={item.key} className={item.key === 'Incomplete' ? 'detail-stat-open' : item.key === 'Resolved' ? 'detail-stat-done' : undefined}>
-                      <strong>{summary[item.key] ?? 0}</strong>
-                      <span>{item.label}</span>
-                    </li>
-                  ))}
-                </ul>
+              {summary && (
+                  <ul className="detail-stats">
+                      {statItems.map((item) => (
+                          <li key={item.key} className={item.key === 'Incomplete' ? 'detail-stat-open' : item.key === 'Resolved' ? 'detail-stat-done' : undefined}>
+                              <strong>{summary[item.key] ?? 0}</strong>
+                              <span>{item.label}</span>
+                          </li>
+                      ))}
+                  </ul>
               )}
               <div className="detail-actions">
                 {project.isOwner ? (

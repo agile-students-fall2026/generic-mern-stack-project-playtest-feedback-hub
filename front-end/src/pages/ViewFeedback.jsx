@@ -8,7 +8,6 @@ const statusOptions = [
   { label: 'Not started', status: 'Incomplete' },
   { label: 'Work In Progress', status: 'WIP' },
   { label: 'Resolved', status: 'Resolved' },
-  { label: 'Assigned', status: 'Assigned' },
 ]
 
 async function readJson(res) {
