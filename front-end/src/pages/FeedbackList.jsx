@@ -8,7 +8,6 @@ const statusFilters = [
   { label: 'Not started', status: 'Incomplete' },
   { label: 'Work In Progress', status: 'WIP' },
   { label: 'Resolved', status: 'Resolved' },
-  { label: 'Assigned', status: 'Assigned' },
 ]
 const categoryFilters = [
   { label: 'Bugs', category: 'Bugs' },

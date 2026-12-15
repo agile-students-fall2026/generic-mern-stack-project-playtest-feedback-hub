@@ -14,7 +14,7 @@ import Feedback from '../models/Feedback.js'
 const router = express.Router()
 
 const categories = ['Bugs', 'Gameplay', 'Art', 'Audio', 'Other']
-const statuses = ['Complete', 'Incomplete', 'WIP', 'Resolved', 'Assigned']
+const statuses = ['Complete', 'Incomplete', 'WIP', 'Resolved']
 const maxTextLength = 2000
 const maxImageUrls = 5
 const maxUrlLength = 2048

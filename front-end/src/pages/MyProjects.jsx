@@ -38,7 +38,6 @@ function MyProjects() {
             Incomplete: 0,
             WIP: 0,
             Resolved: 0,
-            Assigned: 0,
           }
           if (Object.hasOwn(bucket, item.status)) bucket[item.status] += 1
           next[item.projectId] = bucket
@@ -96,7 +95,6 @@ function MyProjects() {
     { value: 'Incomplete', label: 'Most Not started' },
     { value: 'WIP', label: 'Most Work In Progress' },
     { value: 'Resolved', label: 'Most Resolved' },
-    { value: 'Assigned', label: 'Most Assigned' },
   ]
   return (
     <div className="projects-page">

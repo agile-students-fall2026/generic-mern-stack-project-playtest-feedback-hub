@@ -9,7 +9,6 @@ const statusFilters = [
   { label: 'Incomplete', status: 'Incomplete' },
   { label: 'Work In Progress', status: 'WIP' },
   { label: 'Resolved', status: 'Resolved' },
-  { label: 'Assigned', status: 'Assigned' },
 ]
 
 function DeveloperFeedbackHistory() {
