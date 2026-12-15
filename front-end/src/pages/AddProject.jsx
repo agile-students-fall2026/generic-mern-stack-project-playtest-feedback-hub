@@ -15,12 +15,17 @@ function AddProject() {
   const [signedOut, setSignedOut] = useState(false)
   const [file, setFile] = useState(null)
   const [preview, setPreview] = useState('')
+  const [gameUrl, setGameUrl] = useState('')
 
   async function handleSubmit(event) {
     event.preventDefault()
     if (pending) return
     if (name.trim() === '' || developer.trim() === '') {
       setError('Game Name and Developer are required.')
+      return
+    }
+    if (!gameUrl.trim()) {
+      setError('Game URL is required.')
       return
     }
     setPending(true)
@@ -32,6 +37,7 @@ function AddProject() {
       body.append('name', name.trim())
       body.append('developer', developer.trim())
       body.append('description', description.trim())
+      body.append('gameUrl', gameUrl.trim())
       body.append('visibility', visibility)
       if (file) body.append('image', file)
       const response = await fetch('/api/projects', {
@@ -88,6 +94,15 @@ function AddProject() {
               value={developer}
               onChange={(event) => setDeveloper(event.target.value)}
               placeholder="Who made this game?"
+            />
+          </label>
+          <label>
+            Game URL*
+            <input
+              type="url"
+              value={gameUrl}
+              onChange={(event) => setGameUrl(event.target.value)}
+              placeholder="e.g. https://example.com/game"
             />
           </label>
           <label>
