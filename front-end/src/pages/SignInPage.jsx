@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { authRequest } from '../api/auth.js'
+import { authRequest, demoRecovery } from '../api/auth.js'
 import './SignInPage.css'
 import './AuthPages.css'
 
@@ -79,9 +79,11 @@ function SignInPage() {
                     />
                 </div>
 
-                <div className="forgot-password">
-                    <Link to="./forgot-password">Forgot Password?</Link>
-                </div>
+                {demoRecovery && (
+                    <div className="forgot-password">
+                        <Link to="./forgot-password">Forgot Password?</Link>
+                    </div>
+                )}
 
                 {error && (
                     <p className="signin-error" role="alert">

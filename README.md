@@ -117,3 +117,9 @@ Run `npm test` in `back-end` for the account and existing API tests, and
 `npm run build` in `front-end` to check the UI build. To review manually, register a
 new email, verify the success message, then repeat with the same email and confirm
 the duplicate-account error. Also check mismatched passwords.
+
+### Password recovery in development
+
+The original demo displays a reset link without verifying the email address. Public builds hide that flow and the API rejects both demo endpoints by default. Signed-in users can still change their password under Account.
+
+To exercise the demo locally with an isolated test database, run `NODE_ENV=development npm run dev` in `back-end` and `VITE_DEMO_RECOVERY=true npm run dev` in `front-end`. Never enable demo recovery against shared or production data. A public recovery flow requires delivery to the account owner's verified address.

@@ -148,7 +148,16 @@ router.post('/change-password', requireUser, passwordCheck(), validate('Password
     res.json({ message: 'Password updated successfully.' })
 })
 
-router.post('/forgot-password', body('email').isString().trim().toLowerCase(), validate('Enter a valid email address.'), async (req, res) => {
+// The demo returns the link to the browser. Keep both ends of that flow
+// closed outside tests and explicitly configured development servers.
+function requireDemoRecovery(req, res, next) {
+  if (process.env.NODE_ENV === 'test' || process.env.NODE_ENV === 'development') {
+    return next()
+  }
+  return res.status(404).json({ error: 'Password recovery is unavailable.' })
+}
+
+router.post('/forgot-password', requireDemoRecovery, emailCheck(), validate('Enter a valid email address.'), async (req, res) => {
     const { email } = matchedData(req)
     const user = await User.findOne({ email })
     const message = 'If an account exists with this email, password reset instructions will be sent.'
@@ -167,7 +176,7 @@ router.post('/forgot-password', body('email').isString().trim().toLowerCase(), v
     return res.json({message, resetUrl})
 })
 
-router.post('/reset-password', body('token').isString(), passwordCheck(), validate('Invalid reset request or password.'), async (req, res) => {
+router.post('/reset-password', requireDemoRecovery, body('token').isString(), passwordCheck(), validate('Invalid reset request or password.'), async (req, res) => {
     const { token, password } = matchedData(req)
     // delete the token as we read it so the same link can't be used twice
     const reset = await PasswordReset.findOneAndDelete({ tokenHash: hashToken(token) })

@@ -1,3 +1,4 @@
+import { demoRecovery } from './api/auth.js'
 import MainPage from './pages/MainPage.jsx';
 import SessionHome from './pages/SessionHome.jsx'
 import SignInPage from './pages/SignInPage.jsx'
@@ -28,7 +29,7 @@ function App() {
             <Route path="/home" element={<SessionHome />} />
             <Route path="/signin" element={<SignInPage />} />
             <Route path="/signup" element={<SignUpPage />} />
-            <Route path="/signin/forgot-password" element={<ForgotPasswordPage />} />
+            {demoRecovery && <Route path="/signin/forgot-password" element={<ForgotPasswordPage />} />}
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/playtester" element={<PlaytesterHub />} />
             <Route path="/scan" element={<ScanPage />} />
