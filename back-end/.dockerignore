@@ -1,0 +1,12 @@
+**
+!package.json
+!app.js
+!db.js
+!env.js
+!server.js
+!data/
+!data/*.js
+!models/
+!models/*.js
+!routes/
+!routes/*.js

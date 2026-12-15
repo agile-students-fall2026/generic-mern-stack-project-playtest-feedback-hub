@@ -1,0 +1,34 @@
+{
+	admin off
+}
+
+{$SITE_HOST} {
+	encode zstd gzip
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		X-Frame-Options DENY
+		-Server
+	}
+
+	@backend path /api /api/* /uploads /uploads/*
+	handle @backend {
+		# Five 5 MiB files plus form fields and multipart headers.
+		request_body {
+			max_size 27MB
+		}
+		reverse_proxy api:3000
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+# Only the container health check can reach this listener.
+:8080 {
+	bind 127.0.0.1
+	respond /health 200
+}
