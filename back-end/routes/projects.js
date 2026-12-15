@@ -195,39 +195,4 @@ router.patch('/projects/:id', requireUser, async (req, res) => {
     if (gameUrl !== undefined) {
         if (!isValidGameUrl(gameUrl)) {
             return res.status(400).json({ 
-                error: 'Game URL must be valid starting with http:// or https://' 
-            })
-        }
-        project.gameUrl = gameUrl.trim()
-    }
-    if (visibility !== undefined) {
-        if (!['public', 'private'].includes(visibility)) {
-            return res.status(400).json({
-                error: 'Visibility must be either public or private'
-            })
-        }
-        project.visibility = visibility
-    }
-    await project.save()
-    res.json(projectResponse(project))
-})
-
-router.delete('/projects/:id', requireUser, async (req, res) => {
-    const project = await Project.findById(req.params.id)
-
-    if (!project) {
-        return res.status(404).json({ error: 'Project not found.' })
-    }
-
-    if (project.ownerId.toString() !== req.user.id) {
-        return res.status(403).json({
-            error: 'You can only delete your own projects.'
-        })
-    }
-
-    await project.deleteOne()
-
-    res.status(204).end()
-})
-
-export default router
+                error: 'Game URL must be valid

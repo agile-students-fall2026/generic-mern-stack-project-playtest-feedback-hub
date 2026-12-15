@@ -114,13 +114,4 @@ function ProjectPage() {
               ) : (
                 <button type="button" className="detail-delete" onClick={() => setAskingDelete(true)}>Delete Project</button>
               ))}
-              {deleteError && <p className="detail-message" role="alert">{deleteError}</p>}
-            </div>
-          </article>
-        )}
-      </main>
-    </div>
-  )
-}
-
-export default ProjectPage
+              {deleteError && <p 
