@@ -42,6 +42,10 @@ Features are subject to change as development progresses.
 
 ## Deployment
 
+[Open Playtest Feedback Hub](https://playtest.162-243-76-87.sslip.io/) · [Check API status](https://playtest.162-243-76-87.sslip.io/api/health)
+
+The course demo runs on a single DigitalOcean Droplet. This temporary hostname follows the Droplet’s public IPv4 address. Update these links if the server is replaced.
+
 The [Droplet guide](deploy/README.md) covers HTTPS, Docker Compose and persistent uploads. The [automatic release guide](deploy/automatic-releases.md) covers deployment after a successful CI run and rollback.
 
 ## Getting Started
