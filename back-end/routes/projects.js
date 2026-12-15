@@ -115,13 +115,7 @@ router.post('/projects', requireUser, (req, res, next) => {
     let image = typeof req.body.image === 'string' ? req.body.image : ''
 
     if (req.file) {
-        await mkdir(uploadDir, { recursive: true })
-
-        const filename = `${randomUUID()}.${imageTypes[req.file.mimetype]}`
-
-        await writeFile(path.join(uploadDir, filename), req.file.buffer)
-
-        image = `/uploads/${filename}`
+        image = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`
     }
 
     const project = new Project({
