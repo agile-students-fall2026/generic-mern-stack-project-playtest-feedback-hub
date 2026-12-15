@@ -40,6 +40,14 @@ Planned features include:
 
 Features are subject to change as development progresses.
 
+## Deployment
+
+[Open Playtest Feedback Hub](https://playtest.162-243-76-87.sslip.io/) · [Check API status](https://playtest.162-243-76-87.sslip.io/api/health)
+
+The course demo runs on a single DigitalOcean Droplet. This temporary hostname follows the Droplet’s public IPv4 address. Update these links if the server is replaced.
+
+The [Droplet guide](deploy/README.md) covers HTTPS, Docker Compose and persistent uploads. The [automatic release guide](deploy/automatic-releases.md) covers deployment after a successful CI run and rollback.
+
 ## Getting Started
 
 The Sprint 1 front end uses React, React Router, and Vite. Install Node.js 22.12 or newer (Node.js 24 is recommended), then run:
@@ -110,8 +118,9 @@ Feedback submitted while signed in appears in that account's Feedback History,
 including anonymous submissions. Guests can still submit through a playtest link,
 and the project owner receives their feedback.
 
-Accounts, sessions, and newly created project and feedback records are stored in
-memory and cleared when the backend restarts. Persistent storage is follow-up work.
+Accounts, projects and feedback are stored in MongoDB Atlas. Login cookies remain
+valid across restarts when the JWT signing secret stays the same. Uploaded images
+use a separate persistent volume on the Droplet.
 
 Run `npm test` in `back-end` for the account and existing API tests, and
 `npm run build` in `front-end` to check the UI build. To review manually, register a
