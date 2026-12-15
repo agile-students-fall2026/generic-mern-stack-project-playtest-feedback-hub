@@ -1,0 +1,12 @@
+[Unit]
+Description=Deploy the latest verified Playtest Feedback Hub revision
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/playtest
+ExecStart=/opt/playtest/release.sh
+TimeoutStartSec=15min
+UMask=0077
