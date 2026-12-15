@@ -34,7 +34,7 @@ describe('Persisted received feedback details and status', () => {
   })
 
   it('persists each supported status and returns it to a new signed-in session', async () => {
-    for (const status of ['Complete', 'Incomplete', 'WIP', 'Assigned', 'Resolved']) {
+    for (const status of ['Complete', 'Incomplete', 'WIP', 'Resolved']) {
       const updated = await owner.patch(`/api/feedback/${feedbackId}`).send({ status }).expect(200)
       expect(updated.body.status).to.equal(status)
       expect((await Feedback.findOne({ id: feedbackId })).status).to.equal(status)
@@ -51,7 +51,7 @@ describe('Persisted received feedback details and status', () => {
   })
 
   it('rejects invalid statuses and ignores changes to other feedback fields', async () => {
-    for (const status of ['Done', null, { $ne: '' }]) {
+    for (const status of ['Assigned', 'Done', null, { $ne: '' }]) {
       await owner.patch(`/api/feedback/${feedbackId}`).send({ status }).expect(400)
     }
     await owner.patch(`/api/feedback/${feedbackId}`).send({ status: 'Resolved', text: 'Rewritten', projectId: 'forged' }).expect(200)

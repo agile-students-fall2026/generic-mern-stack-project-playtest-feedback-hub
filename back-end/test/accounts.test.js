@@ -28,7 +28,7 @@ describe('Accounts in MongoDB', () => {
 
     const saved = await User.findOne({ email })
     expect(saved).to.exist
-    expect(res.body.user).to.deep.equal({ id: saved.id, email })
+    expect(res.body.user).to.deep.equal({ id: saved.id, email, profileImage: '' })
     expect(saved.passwordHash).to.not.equal('demo-password-123')
     expect(await saved.checkPassword('demo-password-123')).to.equal(true)
   })
@@ -41,7 +41,7 @@ describe('Accounts in MongoDB', () => {
 
     const browser = await signIn(email, 'stored-password-1')
     const me = await browser.get('/api/auth/me').expect(200)
-    expect(me.body.user).to.deep.equal({ id: user.id, email })
+    expect(me.body.user).to.deep.equal({ id: user.id, email, profileImage: '' })
   })
 
   it('rejects the wrong password for a saved account', async () => {

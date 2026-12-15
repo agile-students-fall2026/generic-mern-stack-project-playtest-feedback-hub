@@ -42,7 +42,6 @@ describe('Project feedback summary', () => {
       Incomplete: 0,
       WIP: 0,
       Resolved: 0,
-      Assigned: 0,
     })
   })
 
@@ -69,7 +68,7 @@ describe('Project feedback summary', () => {
     expect(feedbackSummary.Incomplete).to.equal(1)
     expect(feedbackSummary.WIP).to.equal(1)
     expect(feedbackSummary.Resolved).to.equal(1)
-    expect(feedbackSummary.Assigned).to.equal(0)
+    expect(feedbackSummary).not.to.have.property('Assigned')
   })
 
   it('only counts feedback for this project', async () => {
