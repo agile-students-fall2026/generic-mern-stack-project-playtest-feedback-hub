@@ -1,0 +1,63 @@
+name: playtest-hub
+
+x-runtime: &runtime
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  logging:
+    driver: local
+    options:
+      max-size: 5m
+      max-file: "3"
+
+services:
+  api:
+    <<: *runtime
+    build: ./back-end
+    image: playtest-api:${RELEASE:-local}
+    env_file: ./back-end/.env
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+    volumes:
+      - uploads:/app/uploads
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then(r => r.json()).then(b => process.exit(b.database === 'connected' ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      start_period: 15s
+      start_interval: 2s
+      retries: 3
+
+  web:
+    <<: *runtime
+    build: ./front-end
+    image: playtest-web:${RELEASE:-local}
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_HOST: ${SITE_HOST:?Set SITE_HOST to the public hostname}
+    volumes:
+      - certificates:/data
+      - caddy_config:/config
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      start_period: 10s
+      start_interval: 2s
+      retries: 3
+
+volumes:
+  uploads:
+  certificates:
+  caddy_config:

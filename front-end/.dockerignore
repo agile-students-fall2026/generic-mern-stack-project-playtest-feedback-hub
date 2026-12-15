@@ -1,0 +1,12 @@
+**
+!package.json
+!vite.config.js
+!index.html
+!Caddyfile
+!src/
+!src/**
+!public/
+!public/**
+**/.env*
+**/*.pem
+**/*.key
