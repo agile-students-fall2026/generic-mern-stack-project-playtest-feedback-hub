@@ -187,6 +187,34 @@ router.post('/reset-password', body('token').isString(), passwordCheck(), valida
     })
 })
 
+router.put(
+  '/display-name',
+  requireUser,
+  body('displayName')
+    .isString()
+    .trim()
+    .isLength({ min: 1, max: 30 }),
+  validate('Display name must be between 1 and 30 characters.'),
+  async (req, res) => {
+    const { displayName } = matchedData(req)
+
+    const user = await User.findById(req.user.id)
+
+    if (!user) {
+      return res.status(401).json({
+        error: 'Please sign in to continue.',
+      })
+    }
+
+    user.displayName = displayName
+    await user.save()
+
+    res.json({
+      user: user.toJSON(),
+    })
+  }
+)
+
 router.put('/profile-image', requireUser, (req, res, next) => {
   profileImageUpload.single('image')(req, res, (err) => {
     if (err instanceof multer.MulterError) {

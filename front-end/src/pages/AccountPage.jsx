@@ -12,6 +12,8 @@ function AccountPage() {
     const [message, setMessage] = useState('')
     const navigate = useNavigate()
     const [profileImage, setProfileImage] = useState(null)
+    const [displayName, setDisplayName] = useState('')
+    const [savingName, setSavingName] = useState(false)
 
     useEffect(() => {
         let active = true
@@ -21,6 +23,7 @@ function AccountPage() {
                 if (active) {
                     setAccount(user)
                     setProfileImage(user.profileImage || null)
+                    setDisplayName(user.displayName || '')
                 }
             })
             .catch(error => {
@@ -31,6 +34,38 @@ function AccountPage() {
 
         return () => { active = false }
     }, [navigate])
+
+    async function handleSaveDisplayName() {
+        const trimmedName = displayName.trim()
+
+        if (!trimmedName || trimmedName.length > 30) {
+            setError('Display name must be between 1 and 30 characters.')
+            return
+        }
+
+        if (trimmedName === (account.displayName || '')) return
+        if (savingName) return
+
+        setSavingName(true)
+        setError('')
+        setMessage('')
+
+        try {
+            const { user } = await authRequest(
+                'display-name',
+                { displayName: trimmedName },
+                'PUT'
+            )
+
+            setAccount(user)
+            setDisplayName(user.displayName)
+            setMessage('')
+        } catch (error) {
+            setError(error.message)
+        } finally {
+            setSavingName(false)
+        }
+    }
 
     function handleResetPassword() {
     navigate('/reset-password', {
@@ -89,6 +124,28 @@ function AccountPage() {
                         </label>
 
                         <div className="account-details">
+                            <div className="account-display-name">
+                                <label className="account-label" htmlFor="display-name">
+                                    Display Name
+                                </label>
+
+                                <input
+                                    id="display-name"
+                                    className="account-display-input"
+                                    type="text"
+                                    value={displayName}
+                                    onChange={event => setDisplayName(event.target.value)}
+                                    onBlur={handleSaveDisplayName}
+                                    onKeyDown={event => {
+                                        if (event.key === 'Enter') {
+                                            event.preventDefault()
+                                            event.target.blur()
+                                        }
+                                    }}
+                                    maxLength={30}
+                                    placeholder="Your name"
+                                />
+                            </div>
 
                             <div className="account-detail-row">
                                 <span className="account-label">Email</span>
@@ -139,7 +196,7 @@ function AccountPage() {
             const { user } = await uploadProfileImage(file)
             setAccount(user)
             setProfileImage(user.profileImage)
-            setMessage('Profile picture updated successfully.')
+            setMessage('')
         } catch (error) {
             setError(error.message)
             setMessage('')
