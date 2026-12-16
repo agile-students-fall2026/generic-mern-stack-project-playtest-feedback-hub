@@ -90,11 +90,11 @@ function MyProjects() {
     return bCount - aCount
   })
   const sortOptions = [
+    { value: 'Incomplete', label: 'Most Not started' },
+    { value: 'Resolved', label: 'Most Resolved' },
+    { value: 'WIP', label: 'Most Work In Progress' },
     { value: 'newest', label: 'Newest' },
     { value: 'oldest', label: 'Oldest' },
-    { value: 'Incomplete', label: 'Most Not started' },
-    { value: 'WIP', label: 'Most Work In Progress' },
-    { value: 'Resolved', label: 'Most Resolved' },
   ]
   return (
     <div className="projects-page">

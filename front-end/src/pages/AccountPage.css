@@ -138,3 +138,7 @@
     box-sizing: border-box;
     outline: none;
 }
+.account-display-input:focus {
+    outline: 2px solid #555;
+    outline-offset: 2px;
+}

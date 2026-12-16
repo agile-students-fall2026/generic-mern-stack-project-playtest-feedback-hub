@@ -6,14 +6,14 @@ import './FeedbackList.css'
 
 const statusFilters = [
   { label: 'Not started', status: 'Incomplete' },
-  { label: 'Work In Progress', status: 'WIP' },
   { label: 'Resolved', status: 'Resolved' },
+  { label: 'Work In Progress', status: 'WIP' },
 ]
 const categoryFilters = [
-  { label: 'Bugs', category: 'Bugs' },
-  { label: 'Gameplay', category: 'Gameplay' },
   { label: 'Art', category: 'Art' },
   { label: 'Audio', category: 'Audio' },
+  { label: 'Bugs', category: 'Bugs' },
+  { label: 'Gameplay', category: 'Gameplay' },
   { label: 'Other', category: 'Other' },
 ]
 

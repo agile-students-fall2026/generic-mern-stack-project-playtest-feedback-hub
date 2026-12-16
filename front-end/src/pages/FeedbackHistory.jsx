@@ -112,7 +112,7 @@ function FeedbackHistory() {
                                             </button>
                                             {openGroup === 'type' && (
                                                 <div className="history-sort-sub">
-                                                    {['All', 'Bugs', 'Gameplay', 'Art', 'Audio', 'Other'].map((name) => (
+                                                    {['All', 'Art', 'Audio', 'Bugs', 'Gameplay', 'Other'].map((name) => (
                                                         <button key={name} type="button" aria-pressed={category === name} onClick={() => setCategory(name)}>
                                                             {name === 'All' ? 'All categories' : name}
                                                         </button>
