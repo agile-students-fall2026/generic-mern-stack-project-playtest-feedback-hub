@@ -5,9 +5,10 @@ import request from 'supertest'
 import app from '../app.js'
 import mongoose from 'mongoose'
 import Project from '../models/Project.js'
+import Feedback from '../models/Feedback.js'
+import { uploadsDir } from '../routes/feedback.js'
 
 let uploadProjectId
-import { uploadsDir } from '../routes/feedback.js'
 
 const png = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
@@ -44,12 +45,26 @@ describe('Feedback image uploads', () => {
     expect(res.status).to.equal(201)
     expect(res.body.images).to.have.length(1)
     expect(res.body.images[0]).to.match(/^\/uploads\/[\w-]+\.png$/)
+    const stored = await Feedback.findOne({ id: res.body.id }).lean()
+    expect(stored.images).to.deep.equal(res.body.images)
 
     const image = await request(app).get(res.body.images[0])
     expect(image.status).to.equal(200)
     expect(image.headers['content-type']).to.equal('image/png')
     expect(image.headers['x-content-type-options']).to.equal('nosniff')
     expect(Buffer.compare(image.body, png)).to.equal(0)
+  })
+
+  it('still returns existing inline images in the owner inbox', async () => {
+    const owner = request.agent(app)
+    const account = { email: 'inline-images@example.com', password: 'test-password' }
+    await owner.post('/api/auth/register').send(account).expect(201)
+    await owner.post('/api/auth/login').send(account).expect(200)
+    const project = await owner.post('/api/projects').send({ name: 'Legacy', developer: 'Owner' }).expect(201)
+    const images = [`data:image/png;base64,${png.toString('base64')}`]
+    await Feedback.create({ projectId: project.body.id, category: 'Art', text: 'Existing image', submitted: '12/16/2026', images })
+    const res = await owner.get(`/api/projects/${project.body.id}/feedback`).expect(200)
+    expect(res.body[0].images).to.deep.equal(images)
   })
 
   it('keeps uploaded images and image links together', async () => {

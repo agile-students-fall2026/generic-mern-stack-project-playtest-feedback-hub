@@ -1,4 +1,7 @@
 import { randomUUID } from 'node:crypto'
+import { mkdir, writeFile } from 'node:fs/promises'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import express from 'express'
 import mongoose from 'mongoose'
 import multer from 'multer'
@@ -18,6 +21,8 @@ const maxUrlLength = 2048
 const maxImageFiles = 5
 const maxImageSize = 5 * 1024 * 1024
 const imageTypes = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp' }
+
+export const uploadsDir = fileURLToPath(new URL('../uploads', import.meta.url))
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -92,6 +97,16 @@ function readImageUrls(value) {
   } catch {
     return null
   }
+}
+
+async function saveImages(files) {
+  if (files.length === 0) return []
+  await mkdir(uploadsDir, { recursive: true })
+  return Promise.all(files.map(async (file) => {
+    const name = `${randomUUID()}.${imageTypes[file.mimetype]}`
+    await writeFile(path.join(uploadsDir, name), file.buffer)
+    return `/uploads/${name}`
+  }))
 }
 
 function isWebUrl(value) {
@@ -171,9 +186,7 @@ router.post('/projects/:projectId/feedback', requireProject, receiveImages, asyn
     return res.status(400).json({ error: `You can add up to ${maxImageUrls} image links.` })
   }
 
-  const uploadedImages = (req.files ?? []).map(file =>
-    `data:${file.mimetype};base64,${file.buffer.toString('base64')}`
-  )
+  const uploadedImages = await saveImages(req.files ?? [])
   const project = req.project
 
   const item = await Feedback.create({
