@@ -104,19 +104,14 @@ function Explore() {
                                         <p className="explore-developer">by {project.developer}</p>
                                         <p className="explore-submitted">submitted {project.submitted}</p>
                                         <div className="explore-links">
-                                            <Link className="explore-view-project" to={`/projects/${encodeURIComponent(project.id)}`} state={{ from: '/explore' }}>View Project</Link>
-                                            <Link className="explore-view-project" to={`/feedback?game=${encodeURIComponent(project.id)}`}>Leave Feedback</Link>
-                                        </div>
-                                    </div>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                </div>
-            </main>
-            
-        </div>
-    )
-}
+                                            <Link 
+                                                className="explore-view-project" 
+                                                to={`/projects/${encodeURIComponent(project.id)}`}
+                                                state={{ from: '/explore' }}
+                                            >
+                                                View Project
+                                            </Link>
 
-export default Explore
+                                            <Link
+                                                className="explore-view-project"
+                                                to={`/feedba

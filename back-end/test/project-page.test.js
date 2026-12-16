@@ -13,7 +13,7 @@ async function signIn() {
 
 async function makeProject(owner, fields = {}) {
   const res = await owner.post('/api/projects')
-    .send({ name: 'Page Test Game', developer: 'Page Dev', description: 'A small test game', ...fields })
+    .send({ name: 'Page Test Game', developer: 'Page Dev', description: 'A small test game', gameUrl: 'https://example.com/game', ...fields })
     .expect(201)
   return res.body.id
 }
@@ -33,6 +33,7 @@ describe('Project page', () => {
     expect(res.body.isOwner).to.equal(true)
     expect(res.body.name).to.equal('Page Test Game')
     expect(res.body.description).to.equal('A small test game')
+    expect(res.body.gameUrl).to.equal('https://example.com/game')
   })
 
   it('lets a playtester view the project but not as the owner', async () => {
@@ -40,6 +41,7 @@ describe('Project page', () => {
     const res = await playtester.get(`/api/projects/${id}`).expect(200)
     expect(res.body.isOwner).to.equal(false)
     expect(res.body.name).to.equal('Page Test Game')
+    expect(res.body.gameUrl).to.equal('https://example.com/game')
   })
 
   it('works when nobody is signed in', async () => {

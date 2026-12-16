@@ -15,12 +15,17 @@ function AddProject() {
   const [signedOut, setSignedOut] = useState(false)
   const [file, setFile] = useState(null)
   const [preview, setPreview] = useState('')
+  const [gameUrl, setGameUrl] = useState('')
 
   async function handleSubmit(event) {
     event.preventDefault()
     if (pending) return
     if (name.trim() === '' || developer.trim() === '') {
       setError('Game Name and Developer are required.')
+      return
+    }
+    if (!gameUrl.trim()) {
+      setError('Game URL is required.')
       return
     }
     setPending(true)
@@ -32,6 +37,7 @@ function AddProject() {
       body.append('name', name.trim())
       body.append('developer', developer.trim())
       body.append('description', description.trim())
+      body.append('gameUrl', gameUrl.trim())
       body.append('visibility', visibility)
       if (file) body.append('image', file)
       const response = await fetch('/api/projects', {
@@ -91,6 +97,15 @@ function AddProject() {
             />
           </label>
           <label>
+            Game URL*
+            <input
+              type="url"
+              value={gameUrl}
+              onChange={(event) => setGameUrl(event.target.value)}
+              placeholder="e.g. https://example.com/game"
+            />
+          </label>
+          <label>
             Description (optional)
             <textarea
               value={description}
@@ -101,16 +116,4 @@ function AddProject() {
           <label>
             Visibility
             <select value={visibility} onChange={(event) => setVisibility(event.target.value)}>
-              <option value="public">Public</option>
-              <option value="private">Private (link only)</option>
-            </select>
-          </label>
-          {error && <p className="add-error" role="alert">{error} {signedOut && <Link to="/signin">Sign in</Link>}</p>}
-          <button type="submit" className="add-submit" disabled={pending}>{pending ? 'Adding…' : 'Add'}</button>
-        </form>
-      </main>
-    </div>
-  )
-}
-
-export default AddProject
+              <option

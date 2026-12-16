@@ -101,9 +101,16 @@ function ProjectPage() {
                 ) : (
                   <Link className="detail-primary" to={`/feedback?game=${encodeURIComponent(project.id)}`}>Leave Feedback</Link>
                 )}
-                <a className="detail-external" href="https://example.com" target="_blank" rel="noreferrer">
-                  Open link
-                </a>
+                {project.gameUrl && (
+                  <a
+                    className="detail-secondary"
+                    href={project.gameUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Play Game
+                  </a>
+                )}
               </div>
               {project.isOwner && (
                   <button
