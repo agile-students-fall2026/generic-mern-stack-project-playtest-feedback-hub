@@ -165,6 +165,7 @@ function MyProjects() {
                   size={64}
                 />
               </Link>
+              {/*
               <button
                 className="delete-project-button"
                 aria-label={`Delete ${project.name}`}
@@ -173,6 +174,7 @@ function MyProjects() {
               >
                 ×
               </button>
+              */}
             </li>
           ))}
         </ul>

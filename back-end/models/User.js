@@ -6,6 +6,12 @@ const scrypt = promisify(scryptCallback)
 
 const userSchema = new mongoose.Schema(
   {
+    displayName: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: 30,
+    },
     email: {
       type: String,
       required: true,
@@ -41,6 +47,7 @@ userSchema.set('toJSON', {
     id: ret._id.toString(),
     email: ret.email,
     profileImage: ret.profileImage,
+    displayName: ret.displayName,
   }),
 })
 
