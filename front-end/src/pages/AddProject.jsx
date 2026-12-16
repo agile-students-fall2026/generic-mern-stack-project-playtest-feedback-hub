@@ -116,16 +116,4 @@ function AddProject() {
           <label>
             Visibility
             <select value={visibility} onChange={(event) => setVisibility(event.target.value)}>
-              <option value="public">Public</option>
-              <option value="private">Private (link only)</option>
-            </select>
-          </label>
-          {error && <p className="add-error" role="alert">{error} {signedOut && <Link to="/signin">Sign in</Link>}</p>}
-          <button type="submit" className="add-submit" disabled={pending}>{pending ? 'Adding…' : 'Add'}</button>
-        </form>
-      </main>
-    </div>
-  )
-}
-
-export default AddProject
+              <option

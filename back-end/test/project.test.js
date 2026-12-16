@@ -6,6 +6,8 @@ import { randomUUID } from 'node:crypto'
 let owner
 let other
 
+const testGameUrl = 'https://example.com/game'
+
 async function signIn() {
   const credentials = { email: `project-${randomUUID()}@example.com`, password: 'test-password' }
   const agent = request.agent(app)
@@ -26,7 +28,7 @@ describe('GET /api/projects', () => {
 
   it('lists only the projects created by the signed-in account', async () => {
     const project = await owner.post('/api/projects')
-      .send({ name: 'Owned Game', developer: 'Test Developer', ownerId: 'another-account' }).expect(201)
+      .send({ name: 'Owned Game', developer: 'Test Developer', ownerId: 'another-account', gameUrl: testGameUrl }).expect(201)
     const ownList = await owner.get('/api/projects').expect(200)
     const otherList = await other.get('/api/projects').expect(200)
     expect(ownList.body.map(({ id }) => id)).to.include(project.body.id)
@@ -37,7 +39,7 @@ describe('GET /api/projects', () => {
 
 describe('GET /api/projects/public', () => {
   it('finds public projects without revealing link-only projects or account IDs', async () => {
-    const game = { name: 'Discovery Test', developer: 'Test Developer' }
+    const game = { name: 'Discovery Test', developer: 'Test Developer', gameUrl: testGameUrl }
     const publicProject = await owner.post('/api/projects').send(game).expect(201)
     const privateProject = await owner.post('/api/projects').send({ ...game, visibility: 'private' }).expect(201)
     const results = await request(app).get('/api/projects/public')
@@ -57,6 +59,7 @@ describe('POST /api/projects', () => {
     const res = await owner.post('/api/projects').send({
       name: 'Test Game',
       developer: 'Leo Chen',
+      gameUrl: testGameUrl,
     })
     expect(res.status).to.equal(201)
     expect(res.body.name).to.equal('Test Game')
@@ -76,12 +79,37 @@ describe('POST /api/projects', () => {
     })
     expect(res.status).to.equal(400)
   })
+  it('saves the game URL when creating a project', async () => {
+    const res = await owner.post('/api/projects').send({
+      name: 'Test Game',
+      developer: 'Uwa Igbinedion',
+      gameUrl: testGameUrl,
+    })
+    expect(res.status).to.equal(201)
+    expect(res.body.gameUrl).to.equal(testGameUrl)
+  })
+  it('rejects a missing game URL', async () => {
+    const res = await owner.post('/api/projects').send({
+      name: 'Test Game',
+      developer: 'Uwa Igbinedion',
+    })
+    expect(res.status).to.equal(400)
+  })
+  it('rejects an invalid game URL', async () => {
+    const res = await owner.post('/api/projects').send({
+      name: 'Test Game',
+      developer: 'Uwa Igbinedion',
+      gameUrl: 'invalid-url',
+    })
+    expect(res.status).to.equal(400)
+  })
 })
 describe('PATCH /api/projects/:id', () => {
   it('lets the owner change the project', async () => {
     const project = await owner.post('/api/projects').send({
       name: 'Old Name',
       developer: 'Old Developer',
+      gameUrl: testGameUrl,
     }).expect(201)
     const updated = await owner.patch(`/api/projects/${project.body.id}`).send({
       name: 'New Name',
@@ -100,6 +128,7 @@ describe('PATCH /api/projects/:id', () => {
     const project = await owner.post('/api/projects').send({
       name: 'Owned Name',
       developer: 'Owner',
+      gameUrl: testGameUrl,
     }).expect(201)
     await other.patch(`/api/projects/${project.body.id}`).send({
       name: 'Stolen Name',
@@ -112,9 +141,34 @@ describe('PATCH /api/projects/:id', () => {
     const project = await owner.post('/api/projects').send({
       name: 'Locked Game',
       developer: 'Owner',
+      gameUrl: testGameUrl,
     }).expect(201)
     await request(app).patch(`/api/projects/${project.body.id}`).send({
       name: 'Changed',
     }).expect(401)
+  })
+
+  it('lets the owner update the game URL', async () => {
+    const project = await owner.post('/api/projects').send({
+      name: 'URL Game',
+      developer: 'Owner',
+      gameUrl: testGameUrl,
+    }).expect(201)
+    const newUrl = 'https://example.com/updated-game'
+    const updated = await owner.patch(`/api/projects/${project.body.id}`).send({
+      gameUrl: newUrl,
+    }).expect(200)
+    expect(updated.body.gameUrl).to.equal(newUrl)
+  })
+
+  it('rejects an invalid game URL when updating a project', async () => {
+    const project = await owner.post('/api/projects').send({
+      name: 'URL Game',
+      developer: 'Owner',
+      gameUrl: testGameUrl,
+    }).expect(201)
+    await owner.patch(`/api/projects/${project.body.id}`).send({
+      gameUrl: 'invalid-url',
+    }).expect(400)
   })
 })
