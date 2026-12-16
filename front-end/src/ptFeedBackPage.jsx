@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import Header from './components/Header.jsx'
+import ProjectCover from './components/ProjectCover.jsx'
 import BottomNav from './components/BottomNav.jsx'
 import { getGame, submitFeedback } from './services/feedbackApi.js'
 import { authRequest } from './api/auth.js'
@@ -98,11 +99,7 @@ function FeedBackPage() {
                     <p className="feedback-game-label">Playtest Feedback for</p>
                     <h1 className="feedback-game-title">{game?.name || 'Loading game…'}</h1>
                     <p className="feedback-game-developer">{game && `by ${game.developer}`}</p>
-                    {game?.image ? (
-                        <img className="feedback-game-placeholder" src={game.image} alt="" />
-                    ) : (
-                        <div className="feedback-game-placeholder" aria-hidden="true"></div>
-                    )}
+                    {game && <ProjectCover className="feedback-game-cover" src={game.image} />}
                 </header>
                 {error && <p role="alert">{error}</p>}
                 {game && signedOut && (

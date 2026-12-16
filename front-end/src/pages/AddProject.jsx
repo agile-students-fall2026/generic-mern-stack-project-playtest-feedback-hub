@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Header from '../components/Header.jsx'
+import ProjectCover from '../components/ProjectCover.jsx'
 import BottomNav from '../components/BottomNav.jsx'
 import './AddProject.css'
 
@@ -59,11 +60,7 @@ function AddProject() {
       <main className="add-main">
         <form onSubmit={handleSubmit}>
           <label className="change-icon">
-            {preview ? (
-              <img src={preview} alt="" />
-            ) : (
-              <div className="change-icon-placeholder"></div>
-            )}
+            <ProjectCover className="change-icon-preview" src={preview} />
             Choose Image
             <input
               type="file"

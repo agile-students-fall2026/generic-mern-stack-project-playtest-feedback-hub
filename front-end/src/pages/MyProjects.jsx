@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { QRCodeSVG } from 'qrcode.react'
 import Header from '../components/Header.jsx'
+import ProjectCover from '../components/ProjectCover.jsx'
 import './MyProjects.css'
 
 function MyProjects() {
@@ -125,13 +126,7 @@ function MyProjects() {
         <ul className="project-list">
           {sorted?.map((project) => (
             <li className="project-card" key={project.id}>
-              <span className="project-icon" aria-hidden="true">
-                {project.image ? (
-                  <img src={project.image} alt="" />
-                ) : (
-                  <div className="project-icon-placeholder"></div>
-                )}
-              </span>
+              <ProjectCover className="project-icon" src={project.image} />
               <Link className="project-feedback-link" to={`/projects/${project.id}`} state={{ from: '/projects' }}>
                 <h2>{project.name}</h2>
                 <p>by {project.developer}</p>

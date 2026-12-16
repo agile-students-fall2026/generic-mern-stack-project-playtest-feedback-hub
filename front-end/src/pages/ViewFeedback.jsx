@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import Header from '../components/Header.jsx'
+import ProjectCover from '../components/ProjectCover.jsx'
 import BottomNav from '../components/BottomNav.jsx'
 import './ViewFeedback.css'
 
@@ -120,14 +121,7 @@ function ViewFeedback() {
                 <h1>{project?.name ?? 'Unknown project'}</h1>
                 {project && <p className="view-feedback-game-developer">by {project.developer}</p>}
               </div>
-              {project?.image?.trim() && (
-                <img
-                  className="view-feedback-icon"
-                  src={project.image}
-                  alt=""
-                  onError={() => setProject({ ...project, image: '' })}
-                />
-              )}
+              {project && <ProjectCover className="view-feedback-icon" src={project.image} />}
             </div>
             <h2 className="view-feedback-label">Feedback Category</h2>
             <p className="view-feedback-field">{feedback.category}</p>

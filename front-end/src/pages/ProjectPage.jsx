@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { QRCodeSVG } from 'qrcode.react'
 import Header from '../components/Header.jsx'
+import ProjectCover from '../components/ProjectCover.jsx'
 import './ProjectPage.css'
 
 const statItems = [
@@ -81,9 +82,7 @@ function ProjectPage() {
         )}
         {project && (
           <article className="detail-card">
-            <div className="detail-cover">
-              {project.image ? <img src={project.image} alt="" /> : <span aria-hidden="true">👾</span>}
-            </div>
+            <ProjectCover className="detail-cover" src={project.image} />
             <div className="detail-body">
               <h1>{project.name}</h1>
               <p className="detail-meta">by {project.developer} · submitted {project.submitted}</p>

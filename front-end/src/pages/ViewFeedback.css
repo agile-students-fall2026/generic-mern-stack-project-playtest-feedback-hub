@@ -158,7 +158,7 @@
     flex: 0 0 64px;
     width: 64px;
     height: 64px;
-    object-fit: cover;
+    font-size: 32px;
 }
 
 .view-feedback-label {

@@ -50,10 +50,10 @@
     cursor: pointer;
 }
 
-.change-icon svg {
+.change-icon-preview {
     width: 96px;
     height: 96px;
-    color: #000;
+    font-size: 40px;
 }
 
 .add-main label {
@@ -123,18 +123,6 @@
 }
 .change-icon input {
   display: none;
-}
-
-.change-icon img {
-  width: 96px;
-  height: 96px;
-  object-fit: cover;
-}
-
-.change-icon-placeholder {
-    width: 96px;
-    height: 96px;
-    background-color: #d9d9d9;
 }
 
 .add-visibility {
