@@ -10,6 +10,15 @@ const statItems = [
   { key: 'Resolved', label: 'Resolved' }
 ]
 
+function isValidGameUrl(url) {
+  try {
+    const parsedUrl = new URL(url)
+    return parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
 function ProjectPage() {
   const { projectId } = useParams()
   const navigate = useNavigate()
@@ -101,16 +110,16 @@ function ProjectPage() {
                 ) : (
                   <Link className="detail-primary" to={`/feedback?game=${encodeURIComponent(project.id)}`}>Leave Feedback</Link>
                 )}
-                {project.gameUrl && (
-                  <a
-                    className="detail-secondary"
-                    href={project.gameUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Play Game
-                  </a>
-                )}
+                {isValidGameUrl(project.gameUrl) && (
+                <a
+                  className="detail-external"
+                  href={project.gameUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open link
+                </a>
+              )}
               </div>
               {project.isOwner && (
                   <button

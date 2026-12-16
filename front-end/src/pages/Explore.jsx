@@ -114,4 +114,32 @@ function Explore() {
 
                                             <Link
                                                 className="explore-view-project"
-                                                to={`/feedba
+                                                                                                to={`/feedback?game=${encodeURIComponent(project.id)}`}
+                                            >
+                                                Leave Feedback
+                                            </Link>
+
+                                            {project.gameUrl && (
+                                                <a
+                                                    className="explore-view-project"
+                                                    href={project.gameUrl}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                >
+                                                    Play Game
+                                                </a>
+                                            )}
+                                        </div>
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+            </main>
+            
+        </div>
+    )
+}
+
+export default Explore

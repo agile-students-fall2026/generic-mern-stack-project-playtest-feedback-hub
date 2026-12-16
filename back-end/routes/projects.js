@@ -119,7 +119,7 @@ router.post('/projects', requireUser, (req, res, next) => {
         return res.status(400).json({ error: 'Developer name is required' })
     }
 
-    if (!isValidGameUrl(gameUrl)) {
+    if (gameUrl !== undefined && gameUrl.trim() !== '' && !isValidGameUrl(gameUrl)) {
         return res.status(400).json({ 
             error: 'Game URL must be valid starting with http:// or https://' 
         })
@@ -152,7 +152,7 @@ router.post('/projects', requireUser, (req, res, next) => {
         name: name.trim(),
         developer: developer.trim(),
         description: description.trim(),
-        gameUrl: gameUrl.trim(),
+        gameUrl: typeof gameUrl === 'string' ? gameUrl.trim() : '',
         submitted: new Date().toLocaleDateString('en-US'),
         image,
         visibility,
@@ -193,6 +193,48 @@ router.patch('/projects/:id', requireUser, async (req, res) => {
         project.description = description.trim()
     }
     if (gameUrl !== undefined) {
-        if (!isValidGameUrl(gameUrl)) {
+        if (typeof gameUrl !== 'string') {
             return res.status(400).json({ 
-                error: 'Game URL must be valid
+                error: 'Game URL must be a string.'
+            })
+        }
+
+        if (gameUrl.trim() !== '' && !isValidGameUrl(gameUrl)) {
+            return res.status(400).json({ 
+                error: 'Game URL must be valid starting with http:// or https://' 
+            })
+        }
+
+        project.gameUrl = gameUrl.trim()
+    }
+    if (visibility !== undefined) {
+        if (!['public', 'private'].includes(visibility)) {
+            return res.status(400).json({
+                error: 'Visibility must be either public or private'
+            })
+        }
+        project.visibility = visibility
+    }
+    await project.save()
+    res.json(projectResponse(project))
+})
+
+router.delete('/projects/:id', requireUser, async (req, res) => {
+    const project = await Project.findById(req.params.id)
+
+    if (!project) {
+        return res.status(404).json({ error: 'Project not found.' })
+    }
+
+    if (project.ownerId.toString() !== req.user.id) {
+        return res.status(403).json({
+            error: 'You can only delete your own projects.'
+        })
+    }
+
+    await project.deleteOne()
+
+    res.status(204).end()
+})
+
+export default router
