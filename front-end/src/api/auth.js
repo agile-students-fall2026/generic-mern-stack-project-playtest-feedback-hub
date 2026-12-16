@@ -1,3 +1,5 @@
+export const demoRecovery = import.meta.env.DEV && import.meta.env.VITE_DEMO_RECOVERY === 'true'
+
 export async function authRequest(path, body, method) {
   let response
 

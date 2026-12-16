@@ -1,0 +1,19 @@
+# Use only in the isolated HTTPS check. No Atlas credentials or public DB port.
+services:
+  mongo:
+    image: mongo:8.0
+    command: ["--wiredTigerCacheSizeGB", "0.25"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand({ping:1}).ok"]
+      interval: 3s
+      timeout: 5s
+      retries: 15
+
+  api:
+    env_file: !override []
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/hub_test
+      JWT_SECRET: ${TEST_SECRET:?Missing disposable secret}

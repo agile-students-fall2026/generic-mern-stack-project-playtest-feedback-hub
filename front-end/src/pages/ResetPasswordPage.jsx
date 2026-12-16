@@ -1,17 +1,20 @@
 import { useState } from 'react'
-import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import './ResetPasswordPage.css'
 import './AuthPages.css'
-import { authRequest } from '../api/auth.js'
+import { authRequest, demoRecovery } from '../api/auth.js'
 
 function ResetPasswordPage() {
     const [error, setError] = useState('')
     const [message, setMessage] = useState('')
     const [pending, setPending] = useState(false)
-    const navigate = useNavigate()
     const location = useLocation()
     const resetToken = new URLSearchParams(location.search).get('token')
     const isForgotPassword = Boolean(resetToken)
+
+    if (isForgotPassword && !demoRecovery) {
+        return <Navigate to="/signin" replace />
+    }
 
     async function handleSubmit(event) {
         event.preventDefault()
@@ -27,6 +30,11 @@ function ResetPasswordPage() {
 
         if (!password || !confirmPassword) {
             setError('Please fill in all required fields.')
+            return
+        }
+
+        if (password !== confirmPassword) {
+            setError('Passwords do not match.')
             return
         }
 

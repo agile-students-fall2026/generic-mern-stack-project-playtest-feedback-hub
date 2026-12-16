@@ -3,6 +3,7 @@ import { connectDatabase, disconnectDatabase } from '../db.js'
 
 let mongo
 
+process.env.NODE_ENV = 'test'
 process.env.JWT_SECRET = 'test-jwt-secret'
 
 export const mochaHooks = {
