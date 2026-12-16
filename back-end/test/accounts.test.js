@@ -28,7 +28,7 @@ describe('Accounts in MongoDB', () => {
 
     const saved = await User.findOne({ email })
     expect(saved).to.exist
-    expect(res.body.user).to.deep.equal({ id: saved.id, email, profileImage: '' })
+    expect(res.body.user).to.deep.equal({ id: saved.id, email, profileImage: '', displayName: '' })
     expect(saved.passwordHash).to.not.equal('demo-password-123')
     expect(await saved.checkPassword('demo-password-123')).to.equal(true)
   })
@@ -41,7 +41,39 @@ describe('Accounts in MongoDB', () => {
 
     const browser = await signIn(email, 'stored-password-1')
     const me = await browser.get('/api/auth/me').expect(200)
-    expect(me.body.user).to.deep.equal({ id: user.id, email, profileImage: '' })
+    expect(me.body.user).to.deep.equal({ id: user.id, email, profileImage: '', displayName: '' })
+  })
+
+  it('trims the display name and keeps it across sign-ins', async () => {
+    const email = newEmail()
+    const password = 'demo-password-123'
+    await request(app).post('/api/auth/register').send({ email, password }).expect(201)
+    const browser = await signIn(email, password)
+    const updated = await browser.put('/api/auth/display-name')
+      .send({ displayName: '  Arcade Tester  ' }).expect(200)
+    expect(updated.body.user.displayName).to.equal('Arcade Tester')
+
+    const nextSession = await signIn(email, password)
+    const me = await nextSession.get('/api/auth/me').expect(200)
+    expect(me.body.user.displayName).to.equal('Arcade Tester')
+  })
+
+  it('requires sign-in to update a display name', async () => {
+    await request(app).put('/api/auth/display-name').send({ displayName: 'Player' }).expect(401)
+  })
+
+  it('keeps the saved name when a new name is blank or exceeds 30 characters', async () => {
+    const email = newEmail()
+    const password = 'demo-password-123'
+    await request(app).post('/api/auth/register').send({ email, password }).expect(201)
+    const browser = await signIn(email, password)
+    const displayName = 'a'.repeat(30)
+    await browser.put('/api/auth/display-name').send({ displayName }).expect(200)
+    await browser.put('/api/auth/display-name').send({ displayName: '   ' }).expect(400)
+    await browser.put('/api/auth/display-name').send({ displayName: displayName + 'b' }).expect(400)
+
+    const me = await browser.get('/api/auth/me').expect(200)
+    expect(me.body.user.displayName).to.equal(displayName)
   })
 
   it('rejects the wrong password for a saved account', async () => {

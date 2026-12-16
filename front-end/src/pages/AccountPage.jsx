@@ -36,15 +36,15 @@ function AccountPage() {
     }, [navigate])
 
     async function handleSaveDisplayName() {
-        const trimmedName = displayName.trim()
+        if (savingName) return
 
-        if (!trimmedName || trimmedName.length > 30) {
-            setError('Display name must be between 1 and 30 characters.')
+        const trimmedName = displayName.trim()
+        const savedName = account.displayName || ''
+
+        if (!trimmedName || trimmedName.length > 30 || trimmedName === savedName) {
+            setDisplayName(savedName)
             return
         }
-
-        if (trimmedName === (account.displayName || '')) return
-        if (savingName) return
 
         setSavingName(true)
         setError('')

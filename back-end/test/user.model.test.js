@@ -89,9 +89,14 @@ describe('User model', () => {
     expect(await found.checkPassword('old-password-1')).to.equal(false)
   })
 
-  it('only shows id, email and profile image in JSON', async () => {
+  it('only exposes public account fields in JSON', async () => {
     const user = await makeUser('json@example.com')
-    expect(user.toJSON()).to.deep.equal({ id: user.id, email: 'json@example.com', profileImage: '' })
+    expect(user.toJSON()).to.deep.equal({
+      id: user.id,
+      email: 'json@example.com',
+      profileImage: '',
+      displayName: '',
+    })
     expect(JSON.parse(JSON.stringify(user))).to.not.have.any.keys('passwordHash', 'passwordSalt', '_id', '__v')
   })
 
