@@ -68,7 +68,7 @@ function AccountPage() {
     }
 
     function handleResetPassword() {
-    navigate('/reset-password', {
+        navigate('/reset-password', {
             state: { from: 'account' }
         })
     }
@@ -105,7 +105,11 @@ function AccountPage() {
 
                         <label className="account-avatar" title="Change profile picture">
                             {profileImage ? (
-                                <img src={profileImage} alt="Profile preview" />
+                                <img
+                                    src={profileImage}
+                                    alt=""
+                                    onError={() => setProfileImage(null)}
+                                />
                             ) : (
                                 <svg
                                     viewBox="0 0 100 100"
