@@ -34,17 +34,24 @@ function ProjectPage() {
   }, [projectId])
 
   async function confirmDelete() {
-    setDeleteError('')
-    const response = await fetch(`/api/projects/${encodeURIComponent(projectId)}`, {
-      method: 'DELETE',
-    })
-    if (!response.ok) {
-      const data = await response.json().catch(() => ({}))
-      setDeleteError(data.error || 'Could not delete this project.')
-      setAskingDelete(false)
-      return
-    }
-    navigate('/projects', { replace: true })
+      const confirmed = window.confirm(
+          'Are you sure you want to delete this project?'
+      )
+      if (!confirmed) return
+      setDeleteError('')
+      try {
+          const response = await fetch(`/api/projects/${encodeURIComponent(projectId)}`, {
+              method: 'DELETE',
+          })
+
+          if (!response.ok) {
+              const data = await response.json()
+              throw new Error(data.error || 'Could not delete project.')
+          }
+          navigate('/projects', { replace: true })
+      } catch (error) {
+          setDeleteError(error.message)
+      }
   }
 
   const summary = project?.isOwner ? project.feedbackSummary : null
@@ -98,15 +105,15 @@ function ProjectPage() {
                   Open link
                 </a>
               </div>
-              {project.isOwner && (askingDelete ? (
-                <div className="detail-confirm">
-                  <p>Delete {project.name}? This can't be undone.</p>
-                  <button type="button" className="detail-danger" onClick={confirmDelete}>Yes, delete it</button>
-                  <button type="button" className="detail-cancel" onClick={() => setAskingDelete(false)}>Cancel</button>
-                </div>
-              ) : (
-                <button type="button" className="detail-delete" onClick={() => setAskingDelete(true)}>Delete Project</button>
-              ))}
+              {project.isOwner && (
+                  <button
+                      type="button"
+                      className="detail-delete"
+                      onClick={confirmDelete}
+                  >
+                      Delete Project
+                  </button>
+              )}
               {deleteError && <p className="detail-message" role="alert">{deleteError}</p>}
             </div>
           </article>
