@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Header from '../components/Header.jsx'
+import ProjectCover from '../components/ProjectCover.jsx'
 import './Explore.css'
 
 function Explore() {
@@ -115,15 +116,11 @@ function Explore() {
                         <ul className="explore-project-list">
                             {projects.map((project) => (
                                 <li key={project.id} className="explore-project-card">
-                                    <div className="explore-project-image">
-                                        {project.image ? (
-                                            <img src={project.image} alt={`${project.name} icon`} />
-                                        ) : (
-                                            <div className="explore-project-image-placeholder">
-                                                👾
-                                            </div>
-                                        )}
-                                    </div>
+                                    <ProjectCover
+                                        className="explore-project-image"
+                                        src={project.image}
+                                        alt={`${project.name} icon`}
+                                    />
                                     <div className="explore-project-info">
                                         <h2>
                                             <Link className="explore-project-name" to={`/projects/${encodeURIComponent(project.id)}`} state={{ from: '/explore' }}>

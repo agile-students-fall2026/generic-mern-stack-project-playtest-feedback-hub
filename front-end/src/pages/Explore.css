@@ -162,21 +162,6 @@
     flex-shrink: 0;
     width: 100%;
     height: 120px;
-}
-
-.explore-project-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.explore-placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 120px;
-    background: #eee;
     font-size: 40px;
 }
 
@@ -250,12 +235,4 @@
 
 .explore-error {
     color: #c00;
-}
-.explore-project-image-placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 100%;
-    font-size: 40px;
 }
