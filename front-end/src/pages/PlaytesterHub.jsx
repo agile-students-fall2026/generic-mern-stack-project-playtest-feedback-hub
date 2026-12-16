@@ -13,7 +13,9 @@ function PlaytesterHub() {
                 <div className="playtester-actions">
                     <Link className="playtester-link" to="/scan">Scan a QR Code</Link>
                     <Link className="playtester-link" to="/account">Account</Link>
+                    {/*
                     <Link className="playtester-link" to="/feedback-history">Feedback History</Link>
+                    */}
                     <Link className="playtester-link" to="/explore">Explore Projects</Link>
                     <Link className="playtester-link" to="/developer">Switch to Developer Mode</Link>
                 </div>

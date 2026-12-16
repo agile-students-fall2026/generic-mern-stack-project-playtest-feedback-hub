@@ -7,6 +7,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import multer from 'multer'
+import Feedback from '../models/Feedback.js'
 
 const uploadDir = fileURLToPath(new URL('../uploads', import.meta.url))
 const imageTypes = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp' }
@@ -232,6 +233,7 @@ router.delete('/projects/:id', requireUser, async (req, res) => {
         })
     }
 
+    await Feedback.deleteMany({ projectId: project._id })
     await project.deleteOne()
 
     res.status(204).end()
