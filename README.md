@@ -1,5 +1,7 @@
 # Playtest Feedback Hub
 
+[Open the live app](https://playtest.162-243-76-87.sslip.io/) · [Explore public games](https://playtest.162-243-76-87.sslip.io/explore) · [Check API health](https://playtest.162-243-76-87.sslip.io/api/health)
+
 ## Project Description
 
 Playtest Feedback Hub is a mobile web application designed to help game developers, game designers, and software developers collect and organize feedback during playtesting.
@@ -40,9 +42,17 @@ Planned features include:
 
 Features are subject to change as development progresses.
 
+## Deployment
+
+The live demo runs on one DigitalOcean Droplet. Docker Compose runs the React frontend and the Express API in separate containers. Caddy serves the frontend over HTTPS and forwards requests for `/api` and `/uploads` to Express.
+
+To check a release, open Explore and refresh the page. The [health endpoint](https://playtest.162-243-76-87.sslip.io/api/health) should return `{"status":"ok","database":"connected"}`.
+
+The [Droplet deployment guide](https://github.com/agile-students-fall2026/generic-mern-stack-project-playtest-feedback-hub/blob/c734312dc0508e0481ed033ac04ebc753aa00ad3/deploy/README.md) covers the Docker Compose setup and persistent volumes. The demo hostname uses the Droplet's public IP address. If the IP changes, update the hostname and links above.
+
 ## Getting Started
 
-The Sprint 1 front end uses React, React Router, and Vite. Install Node.js 22.12 or newer (Node.js 24 is recommended), then run:
+The frontend uses React, React Router, and Vite. Install Node.js 22.12 or newer (Node.js 24 is recommended), then run:
 
 ```sh
 cd front-end
@@ -52,7 +62,9 @@ npm run dev
 
 Open the local URL printed by Vite, normally http://localhost:5173.
 
-The front end gets its data from the Express.js back end, so start it too. In a second terminal, run:
+Before starting the API, copy `back-end/.env.example` to `back-end/.env`. Set `MONGODB_URI` to your MongoDB connection string and generate a separate random `JWT_SECRET` for local sessions. Keep `.env` out of version control.
+
+Start the Express API in a second terminal.
 
 ```sh
 cd back-end
@@ -61,8 +73,6 @@ npm run dev
 ```
 
 The server runs at http://localhost:3000. Check it with http://localhost:3000/api/health. Vite forwards every `/api` and `/uploads` request from the front end to this server.
-
-For the database, copy `back-end/.env.example` to `back-end/.env` and put our MongoDB Atlas connection string in `MONGODB_URI` (it's in the group chat). Also add a `JWT_SECRET` (any long random string), it's used to sign the login cookie. Don't commit `.env`.
 
 Images that playtesters attach to feedback are saved in `back-end/uploads/` and served at `/uploads/<file name>`. PNG, JPEG, GIF and WebP files up to 5 MB are accepted, with at most 5 images per feedback. The folder is ignored by git.
 
@@ -86,19 +96,20 @@ Before contributing, please read our [Contributing Guidelines](./CONTRIBUTING.md
 
 Additional documentation will be linked here as it becomes available.
 
-## Accounts (Sprint 2)
+## Accounts
 
 Open `/signup` and enter an email and matching passwords (8–128 characters).
 The form posts JSON to `POST /api/auth/register`, shows validation or duplicate-email
 errors, and displays a sign-in link after a successful registration.
 
-The endpoint returns `{user: {id, email}}` with status 201. Email addresses are
-trimmed and normalized to lowercase; duplicate registrations return 409, invalid
-credentials return 400, and non-JSON requests return 415. Passwords use salted
+The endpoint returns the public account fields (`id`, `email`, `displayName` and
+`profileImage`) in `user` with status 201. Email addresses are trimmed and normalized
+to lowercase. Duplicate registrations return 409, invalid credentials return 400,
+and non-JSON requests return 415. Passwords use salted
 scrypt hashes. After registration, clients can sign in with the same credentials.
 
 Send JSON `{email, password}` to `POST /api/auth/login` to start a 24-hour
-session. The response returns `{user: {id, email}}` and sets an HttpOnly,
+session. The response returns the same public account fields and sets an HttpOnly,
 SameSite=Strict cookie. In production mode, the cookie requires HTTPS.
 `GET /api/auth/me` returns the current account or 401 when the session is missing
 or expired.
@@ -110,8 +121,9 @@ Feedback submitted while signed in appears in that account's Feedback History,
 including anonymous submissions. Guests can still submit through a playtest link,
 and the project owner receives their feedback.
 
-Accounts, sessions, and newly created project and feedback records are stored in
-memory and cleared when the backend restarts. Persistent storage is follow-up work.
+MongoDB Atlas stores accounts, projects and feedback across restarts. The deployed
+API saves feedback attachments in a Docker volume. Keep that volume when replacing
+the API container and back it up separately before replacing the Droplet.
 
 Run `npm test` in `back-end` for the account and existing API tests, and
 `npm run build` in `front-end` to check the UI build. To review manually, register a
