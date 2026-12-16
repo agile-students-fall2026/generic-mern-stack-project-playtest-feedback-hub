@@ -48,7 +48,13 @@ The live demo runs on one DigitalOcean Droplet. Docker Compose runs the React fr
 
 To check a release, open Explore and refresh the page. The [health endpoint](https://playtest.162-243-76-87.sslip.io/api/health) should return `{"status":"ok","database":"connected"}`.
 
-The [Droplet deployment guide](https://github.com/agile-students-fall2026/generic-mern-stack-project-playtest-feedback-hub/blob/c734312dc0508e0481ed033ac04ebc753aa00ad3/deploy/README.md) covers the Docker Compose setup and persistent volumes. The demo hostname uses the Droplet's public IP address. If the IP changes, update the hostname and links above.
+The [Droplet deployment guide](deploy/README.md) covers Docker Compose and persistent volumes. The demo hostname uses the Droplet's public IP address. If the IP changes, update the hostname and links above.
+
+### Sprint 4 extra credit
+
+- **Docker** runs the web and API services on the Droplet.
+- **Continuous integration** runs the [Build and test workflow](.github/workflows/ci.yml) on pushes and pull requests. It builds React, tests Express with a temporary MongoDB and checks HTTPS and data persistence across container restarts.
+- **Continuous deployment** uses an [opt-in release timer](deploy/automatic-releases.md). Once enabled, it deploys only the latest `master` commit after a successful push check and rolls back if the new containers fail health checks.
 
 ## Getting Started
 
