@@ -10,7 +10,7 @@ function MyProjects() {
   const [signedOut, setSignedOut] = useState(false)
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState('newest')
-  const [counts, setCounts] = useState({})
+  //const [counts, setCounts] = useState({})
   const [sortOpen, setSortOpen] = useState(false)
 
 
@@ -28,24 +28,6 @@ function MyProjects() {
       .then(setProjects)
       .catch((error) => {
         if (!controller.signal.aborted) setError(error.message)
-      })
-    fetch('/api/feedback', { signal: controller.signal })
-      .then((response) => response.ok ? response.json() : [])
-      .then((items) => {
-        const next = {}
-        for (const item of items) {
-          const bucket = next[item.projectId] ?? {
-            Incomplete: 0,
-            WIP: 0,
-            Resolved: 0,
-          }
-          if (Object.hasOwn(bucket, item.status)) bucket[item.status] += 1
-          next[item.projectId] = bucket
-        }
-        setCounts(next)
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setCounts({})
       })
     return () => controller.abort()
   }, [])
@@ -80,19 +62,15 @@ function MyProjects() {
       || project.developer.toLowerCase().includes(term)
   })
   const sorted = shown?.slice().sort((a, b) => {
-    if (sort === 'newest' || sort === 'oldest') {
-      const aTime = new Date(a.createdAt).getTime()
-      const bTime = new Date(b.createdAt).getTime()
-      return sort === 'oldest' ? aTime - bTime : bTime - aTime
+    if (sort === 'alphabetical') {
+      return a.name.localeCompare(b.name)
     }
-    const aCount = counts[a.id]?.[sort] ?? 0
-    const bCount = counts[b.id]?.[sort] ?? 0
-    return bCount - aCount
+    const aTime = new Date(a.createdAt).getTime()
+    const bTime = new Date(b.createdAt).getTime()
+    return sort === 'oldest' ? aTime - bTime : bTime - aTime
   })
   const sortOptions = [
-    { value: 'Incomplete', label: 'Most Not started' },
-    { value: 'Resolved', label: 'Most Resolved' },
-    { value: 'WIP', label: 'Most Work In Progress' },
+    { value: 'alphabetical', label: 'Alphabetical' },
     { value: 'newest', label: 'Newest' },
     { value: 'oldest', label: 'Oldest' },
   ]
