@@ -7,6 +7,7 @@ function Explore() {
     const [projects, setProjects] = useState([])
     const [search, setSearch] = useState('')
     const [sort, setSort] = useState('newest')
+    const [sortOpen, setSortOpen] = useState(false)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
 
@@ -41,7 +42,7 @@ function Explore() {
         <div className="explore-page">
             <Header />
             <main className="explore-main">
-                
+
                 <div className="explore-heading">
                     <h1>Explore</h1>
                     <p>Explore public projects by other developers.</p>
@@ -55,18 +56,46 @@ function Explore() {
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                     />
-                    <label className="explore-sort">
-                        <select value={sort} onChange={(e) => setSort(e.target.value)}>
-                            <option value="newest">Newest</option>
-                            <option value="oldest">Oldest</option>
-                            <option value="alphabetical">Alphabetical</option>
-                        </select>
-                    </label>
+                    <div className="explore-sort-wrap">
+                        <button
+                            type="button"
+                            className="explore-sort"
+                            aria-label="Sort projects"
+                            aria-expanded={sortOpen}
+                            onClick={() => setSortOpen(!sortOpen)}
+                        >
+                            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+                                <path d="M5 10h22M9 16h14M13 22h6" />
+                            </svg>
+                        </button>
+                        {sortOpen && (
+                            <ul className="explore-sort-menu">
+                                {[
+                                    { value: 'alphabetical', label: 'Alphabetical' },
+                                    { value: 'newest', label: 'Newest' },
+                                    { value: 'oldest', label: 'Oldest' },
+                                ].map((option) => (
+                                    <li key={option.value}>
+                                        <button
+                                            type="button"
+                                            aria-pressed={sort === option.value}
+                                            onClick={() => {
+                                                setSort(option.value)
+                                                setSortOpen(false)
+                                            }}
+                                        >
+                                            {option.label}
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </div>
                 </div>
 
                 <div className="explore-results">
                     {loading && <p className="explore-message">Loading projects...</p>}
-                    
+
                     {error && <p className="explore-error">{error}</p>}
 
                     {!loading && !error && projects.length === 0 && (
@@ -77,7 +106,7 @@ function Explore() {
 
                     {!loading && !error && (
                         <p className="explore-count">
-                            {projects.length}{''} 
+                            {projects.length}{''}
                             {projects.length === 1 ? 'project' : ' projects'} found
                         </p>
                     )}
@@ -104,8 +133,8 @@ function Explore() {
                                         <p className="explore-developer">by {project.developer}</p>
                                         <p className="explore-submitted">submitted {project.submitted}</p>
                                         <div className="explore-links">
-                                            <Link 
-                                                className="explore-view-project" 
+                                            <Link
+                                                className="explore-view-project"
                                                 to={`/projects/${encodeURIComponent(project.id)}`}
                                                 state={{ from: '/explore' }}
                                             >
@@ -114,7 +143,7 @@ function Explore() {
 
                                             <Link
                                                 className="explore-view-project"
-                                                                                                to={`/feedback?game=${encodeURIComponent(project.id)}`}
+                                                to={`/feedback?game=${encodeURIComponent(project.id)}`}
                                             >
                                                 Leave Feedback
                                             </Link>
@@ -137,7 +166,7 @@ function Explore() {
                     )}
                 </div>
             </main>
-            
+
         </div>
     )
 }

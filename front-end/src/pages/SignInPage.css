@@ -45,7 +45,7 @@ body {
 .signin-field input {
   width: 100%;
   padding: 16px;
-  border: 1px solid black;
+  border: 2px solid black;
   background-color: white;
   color: black;
   font-size: 16px;
@@ -86,4 +86,8 @@ body {
   color: red;
   font-size: 14px;
   text-align: center;
+}
+.signin-field input:focus {
+    outline: 2px solid #555;
+    outline-offset: 2px;
 }

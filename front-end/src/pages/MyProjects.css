@@ -230,3 +230,7 @@
 .project-sort-menu button[aria-pressed="true"] {
     font-weight: bold;
 }
+.project-search:focus {
+    outline: 2px solid #555;
+    outline-offset: 2px;
+}
