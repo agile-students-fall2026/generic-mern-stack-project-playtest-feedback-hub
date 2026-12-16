@@ -7,8 +7,8 @@ import './DeveloperFeedbackHistory.css'
 const statusFilters = [
   { label: 'Complete', status: 'Complete' },
   { label: 'Incomplete', status: 'Incomplete' },
-  { label: 'Work In Progress', status: 'WIP' },
   { label: 'Resolved', status: 'Resolved' },
+  { label: 'Work In Progress', status: 'WIP' },
 ]
 
 function DeveloperFeedbackHistory() {

@@ -6,8 +6,8 @@ import './ViewFeedback.css'
 
 const statusOptions = [
   { label: 'Not started', status: 'Incomplete' },
-  { label: 'Work In Progress', status: 'WIP' },
   { label: 'Resolved', status: 'Resolved' },
+  { label: 'Work In Progress', status: 'WIP' },
 ]
 
 async function readJson(res) {
