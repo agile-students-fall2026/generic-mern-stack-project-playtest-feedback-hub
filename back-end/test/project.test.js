@@ -88,12 +88,20 @@ describe('POST /api/projects', () => {
     expect(res.status).to.equal(201)
     expect(res.body.gameUrl).to.equal(testGameUrl)
   })
-  it('rejects a missing game URL', async () => {
+  it('creates a project without a game URL', async () => {
     const res = await owner.post('/api/projects').send({
       name: 'Test Game',
       developer: 'Uwa Igbinedion',
-    })
-    expect(res.status).to.equal(400)
+    }).expect(201)
+    expect(res.body.gameUrl).to.equal('')
+  })
+  it('accepts an empty game URL from the project form', async () => {
+    const res = await owner.post('/api/projects')
+      .field('name', 'No Link Game')
+      .field('developer', 'Test Developer')
+      .field('gameUrl', '')
+      .expect(201)
+    expect(res.body.gameUrl).to.equal('')
   })
   it('rejects an invalid game URL', async () => {
     const res = await owner.post('/api/projects').send({
@@ -121,6 +129,7 @@ describe('PATCH /api/projects/:id', () => {
     expect(updated.body.developer).to.equal('New Developer')
     expect(updated.body.description).to.equal('A new description')
     expect(updated.body.visibility).to.equal('private')
+    expect(updated.body.gameUrl).to.equal(testGameUrl)
     expect(updated.body).to.not.have.property('ownerId')
   })
 
@@ -161,6 +170,19 @@ describe('PATCH /api/projects/:id', () => {
     expect(updated.body.gameUrl).to.equal(newUrl)
   })
 
+  it('lets the owner clear the game URL and keeps it empty on reload', async () => {
+    const project = await owner.post('/api/projects').send({
+      name: 'URL Game',
+      developer: 'Owner',
+      gameUrl: testGameUrl,
+    }).expect(201)
+    const url = `/api/projects/${project.body.id}`
+    const updated = await owner.patch(url).send({ gameUrl: '   ' }).expect(200)
+    expect(updated.body.gameUrl).to.equal('')
+    const reloaded = await owner.get(url).expect(200)
+    expect(reloaded.body.gameUrl).to.equal('')
+  })
+
   it('rejects an invalid game URL when updating a project', async () => {
     const project = await owner.post('/api/projects').send({
       name: 'URL Game',
@@ -170,5 +192,7 @@ describe('PATCH /api/projects/:id', () => {
     await owner.patch(`/api/projects/${project.body.id}`).send({
       gameUrl: 'invalid-url',
     }).expect(400)
+    const unchanged = await owner.get(`/api/projects/${project.body.id}`).expect(200)
+    expect(unchanged.body.gameUrl).to.equal(testGameUrl)
   })
 })
